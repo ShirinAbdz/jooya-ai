@@ -4,6 +4,54 @@
     "description": "An AI-assisted recruitment platform for job seekers and employers"
   },
   "HomePage": {
-    "title": "Jooya"
+    "title": "Smarter Hiring, Powered by AI",
+    "subtitle": "Find your next career opportunity, intelligently.",
+    "description": "Jooya's AI agents help you discover jobs, improve your resume, and evaluate candidates.",
+    "exploreJobs": "Explore Jobs",
+    "getStarted": "Get Started",
+    "chooseRole": "How would you like to get started?",
+    "seekerTitle": "I'm looking for a job",
+    "seekerDescription": "Discover relevant opportunities, improve your resume, and get ready for your next career move.",
+    "seekerCta": "Continue as Job Seeker",
+    "employerTitle": "I'm hiring",
+    "employerDescription": "Create job listings, discover qualified candidates, and manage recruitment intelligently.",
+    "employerCta": "Continue as Employer"
+  },
+  "Navigation": {
+    "home": "Home",
+    "jobs": "Jobs",
+    "technologies": "Technologies",
+    "login": "Login",
+    "signup": "Sign up"
+  },
+  "Footer": {
+    "description": "Find your next career opportunity with the power of AI.",
+    "quickLinks": "Quick Links",
+    "home": "Home",
+    "jobs": "Jobs",
+    "technologies": "Technologies",
+    "copyright": "All rights reserved."
+  },
+  "Agents": {
+    "title": "8 AI Agents, One Platform",
+    "description": "Jooya's AI agents support you throughout the recruitment journey.",
+    "seeker": "For Job Seekers",
+    "employer": "For Employers",
+    "resumeAnalyzer": "Resume Analyzer",
+    "resumeAnalyzerDesc": "Analyze resumes and identify strengths and weaknesses",
+    "resumeTailor": "Resume Tailor",
+    "resumeTailorDesc": "Optimize resumes for specific job requirements",
+    "jobMatcher": "Job Matcher",
+    "jobMatcherDesc": "Discover opportunities matching your skills",
+    "applicationCoach": "Application Coach",
+    "applicationCoachDesc": "Prepare for job applications and interviews",
+    "jobWriter": "Job Description Writer",
+    "jobWriterDesc": "Generate and improve job descriptions",
+    "candidateFinder": "Candidate Finder",
+    "candidateFinderDesc": "Discover suitable candidates for open positions",
+    "resumeScreener": "Resume Screener",
+    "resumeScreenerDesc": "Review and categorize incoming resumes",
+    "candidateEvaluator": "Candidate Evaluator",
+    "candidateEvaluatorDesc": "Analyze and compare candidates against job criteria"
   }
 }
