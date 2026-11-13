@@ -8,11 +8,7 @@ type SiteChromeProps = {
   footer: React.ReactNode;
 };
 
-export function SiteChrome({
-  children,
-  header,
-  footer,
-}: SiteChromeProps) {
+export function SiteChrome({ children, header, footer }: SiteChromeProps) {
   const pathname = usePathname();
   const isDashboard = pathname.startsWith("/dashboard");
 
