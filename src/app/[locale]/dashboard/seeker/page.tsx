@@ -1,11 +1,5 @@
-
-import {
-  FileText,
-  BriefcaseBusiness,
-  Bot,
-  UserRound,
-} from "lucide-react";
-
+import { FileText, BriefcaseBusiness, Bot, UserRound } from "lucide-react";
+import { requireDashboardRole } from "@/lib/auth/require-dashboard-role";
 type Props = {
   params: Promise<{ locale: string }>;
 };
@@ -27,6 +21,7 @@ const stats = {
 
 export default async function SeekerDashboardPage({ params }: Props) {
   const { locale } = await params;
+  await requireDashboardRole(locale, "seeker");
   const isRTL = locale === "fa";
   const currentStats = stats[isRTL ? "fa" : "en"];
 
@@ -49,14 +44,9 @@ export default async function SeekerDashboardPage({ params }: Props) {
           const Icon = stat.icon;
 
           return (
-            <div
-              key={stat.title}
-              className="rounded-xl border bg-card p-6"
-            >
+            <div key={stat.title} className="rounded-xl border bg-card p-6">
               <div className="flex items-center justify-between">
-                <p className="text-sm text-muted-foreground">
-                  {stat.title}
-                </p>
+                <p className="text-sm text-muted-foreground">{stat.title}</p>
                 <Icon className="text-primary" size={20} />
               </div>
 
