@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useState } from "react";
@@ -10,11 +9,13 @@ import { signupSchema, type SignupInput } from "@/lib/validations/auth";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { useLocale } from "next-intl";
 
 export function SignupForm() {
   const router = useRouter();
   const [message, setMessage] = useState("");
   const [isLoading, setIsLoading] = useState(false);
+  const locale = useLocale();
 
   const {
     register,
@@ -41,6 +42,7 @@ export function SignupForm() {
         email: values.email,
         password: values.password,
         options: {
+          emailRedirectTo: `${window.location.origin}/${locale}/auth/callback`,
           data: {
             full_name: values.fullName,
             role: values.role,
@@ -60,14 +62,10 @@ export function SignupForm() {
         return;
       }
 
-      setMessage(
-        "حساب ساخته شد. ایمیلت رو برای تأیید حساب بررسی کن.",
-      );
+      setMessage("حساب ساخته شد. ایمیلت رو برای تأیید حساب بررسی کن.");
     } catch (error) {
       setMessage(
-        error instanceof Error
-          ? error.message
-          : "ثبت‌نام با خطا مواجه شد.",
+        error instanceof Error ? error.message : "ثبت‌نام با خطا مواجه شد.",
       );
     } finally {
       setIsLoading(false);
@@ -80,9 +78,7 @@ export function SignupForm() {
         <Label htmlFor="fullName">نام و نام خانوادگی</Label>
         <Input id="fullName" {...register("fullName")} />
         {errors.fullName && (
-          <p className="text-sm text-destructive">
-            حداقل ۲ کاراکتر وارد کن.
-          </p>
+          <p className="text-sm text-destructive">حداقل ۲ کاراکتر وارد کن.</p>
         )}
       </div>
 
@@ -90,19 +86,13 @@ export function SignupForm() {
         <Label htmlFor="email">ایمیل</Label>
         <Input id="email" type="email" {...register("email")} />
         {errors.email && (
-          <p className="text-sm text-destructive">
-            ایمیل معتبر وارد کن.
-          </p>
+          <p className="text-sm text-destructive">ایمیل معتبر وارد کن.</p>
         )}
       </div>
 
       <div className="space-y-2">
         <Label htmlFor="password">رمز عبور</Label>
-        <Input
-          id="password"
-          type="password"
-          {...register("password")}
-        />
+        <Input id="password" type="password" {...register("password")} />
         {errors.password && (
           <p className="text-sm text-destructive">
             رمز عبور باید حداقل ۸ کاراکتر باشد.
