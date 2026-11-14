@@ -4,6 +4,7 @@ import {
   BriefcaseBusiness,
   MapPin,
   CalendarDays,
+  Pencil,
 } from "lucide-react";
 
 import { requireDashboardRole } from "@/lib/auth/require-dashboard-role";
@@ -155,17 +156,27 @@ export default async function EmployerJobsPage({ params }: Props) {
                   </div>
                 </div>
 
-                <span
-                  className={`inline-flex w-fit rounded-full px-3 py-1 text-xs font-medium ${
-                    job.status === "published"
-                      ? "bg-green-500/10 text-green-600"
-                      : job.status === "closed"
-                        ? "bg-muted text-muted-foreground"
-                        : "bg-yellow-500/10 text-yellow-600"
-                  }`}
-                >
-                  {statusLabels[job.status] ?? job.status}
-                </span>
+                <div className="flex flex-wrap items-center gap-3">
+                  <span
+                    className={`inline-flex w-fit rounded-full px-3 py-1 text-xs font-medium ${
+                      job.status === "published"
+                        ? "bg-green-500/10 text-green-600"
+                        : job.status === "closed"
+                          ? "bg-muted text-muted-foreground"
+                          : "bg-yellow-500/10 text-yellow-600"
+                    }`}
+                  >
+                    {statusLabels[job.status] ?? job.status}
+                  </span>
+
+                  <Link
+                    href={`/${locale}/dashboard/employer/jobs/${job.id}/edit`}
+                    className="inline-flex items-center gap-2 rounded-lg border px-3 py-2 text-sm transition-colors hover:bg-muted"
+                  >
+                    <Pencil className="size-4" />
+                    {isFa ? "ویرایش" : "Edit"}
+                  </Link>
+                </div>
               </div>
             </div>
           ))}
