@@ -53,5 +53,28 @@
     "resumeScreenerDesc": "Review and categorize incoming resumes",
     "candidateEvaluator": "Candidate Evaluator",
     "candidateEvaluatorDesc": "Analyze and compare candidates against job criteria"
+  },
+
+  "HowItWorks": {
+    "title": "How Jooya Works",
+    "description": "From creating your profile to finding the right opportunity, Jooya is with you.",
+    "step1Title": "Create Your Profile",
+    "step1Description": "Add your professional information, skills, and resume.",
+    "step2Title": "Let AI Help You",
+    "step2Description": "AI agents discover relevant opportunities and help you get prepared.",
+    "step3Title": "Take the Next Step",
+    "step3Description": "Apply for jobs or find and hire qualified candidates."
+  },
+  "Benefits": {
+    "title": "Why Jooya?",
+    "description": "A smarter, faster, and more transparent recruitment experience.",
+    "smartTitle": "Smart and Fast",
+    "smartDescription": "Simplify time-consuming recruitment tasks with AI agents.",
+    "personalizedTitle": "Personalized",
+    "personalizedDescription": "Get recommendations based on your actual skills and needs.",
+    "transparentTitle": "Transparent and Reliable",
+    "transparentDescription": "Make important decisions using real and reviewable information.",
+    "connectedTitle": "Connected Platform",
+    "connectedDescription": "Bring job seekers and employers together in one platform."
   }
 }

@@ -1,4 +1,3 @@
-
 import { getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import {
@@ -7,7 +6,9 @@ import {
   Building2,
   ArrowUpLeft,
 } from "lucide-react";
-
+import { AgentsSection } from "@/components/landing/AgentsSection";
+import { HowItWorksSection } from "@/components/landing/HowItWorksSection";
+import { BenefitsSection } from "@/components/landing/BenefitsSection";
 export default async function Home() {
   const t = await getTranslations("HomePage");
 
@@ -60,14 +61,9 @@ export default async function Home() {
 
           <div className="mx-auto grid max-w-4xl gap-6 md:grid-cols-2">
             <div className="rounded-2xl border bg-card p-8 transition-shadow hover:shadow-lg">
-              <BriefcaseBusiness
-                size={36}
-                className="mb-6 text-primary"
-              />
+              <BriefcaseBusiness size={36} className="mb-6 text-primary" />
 
-              <h3 className="text-xl font-bold">
-                {t("seekerTitle")}
-              </h3>
+              <h3 className="text-xl font-bold">{t("seekerTitle")}</h3>
 
               <p className="mt-4 min-h-16 text-sm leading-7 text-muted-foreground">
                 {t("seekerDescription")}
@@ -83,14 +79,9 @@ export default async function Home() {
             </div>
 
             <div className="rounded-2xl border bg-card p-8 transition-shadow hover:shadow-lg">
-              <Building2
-                size={36}
-                className="mb-6 text-primary"
-              />
+              <Building2 size={36} className="mb-6 text-primary" />
 
-              <h3 className="text-xl font-bold">
-                {t("employerTitle")}
-              </h3>
+              <h3 className="text-xl font-bold">{t("employerTitle")}</h3>
 
               <p className="mt-4 min-h-16 text-sm leading-7 text-muted-foreground">
                 {t("employerDescription")}
@@ -107,6 +98,9 @@ export default async function Home() {
           </div>
         </div>
       </section>
+      <AgentsSection />
+      <HowItWorksSection />
+      <BenefitsSection />
     </main>
   );
 }

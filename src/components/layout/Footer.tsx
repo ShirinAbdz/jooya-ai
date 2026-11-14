@@ -1,4 +1,3 @@
-
 import { getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 
@@ -20,9 +19,7 @@ export async function Footer() {
           </div>
 
           <div>
-            <h2 className="mb-4 font-semibold">
-              {t("quickLinks")}
-            </h2>
+            <h2 className="mb-4 font-semibold">{t("quickLinks")}</h2>
 
             <nav className="flex flex-col items-start gap-3 text-sm text-muted-foreground">
               <Link href="/" className="hover:text-primary">
@@ -41,7 +38,7 @@ export async function Footer() {
         </div>
 
         <div className="mt-8 border-t pt-6 text-center text-xs text-muted-foreground">
-          © {new Date().getFullYear()} Jooya AI. {t("copyright")}
+          © 2026 Jooya AI. {t("copyright")}{" "}
         </div>
       </div>
     </footer>
