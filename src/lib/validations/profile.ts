@@ -1,4 +1,3 @@
-
 import { z } from "zod";
 
 const optionalUrl = z
@@ -23,3 +22,23 @@ export const seekerProfileSchema = z.object({
 });
 
 export type SeekerProfileInput = z.infer<typeof seekerProfileSchema>;
+
+const employerOptionalUrl = z
+  .string()
+  .trim()
+  .refine(
+    (value) => value === "" || z.string().url().safeParse(value).success,
+    "Please enter a valid URL",
+  );
+
+export const employerProfileSchema = z.object({
+  companyName: z.string().trim().min(2).max(150),
+  websiteUrl: employerOptionalUrl,
+  industry: z.string().trim().max(100),
+  companySize: z.string().trim().max(50),
+  location: z.string().trim().max(150),
+  description: z.string().trim().max(2000),
+  logoUrl: employerOptionalUrl,
+});
+
+export type EmployerProfileInput = z.infer<typeof employerProfileSchema>;

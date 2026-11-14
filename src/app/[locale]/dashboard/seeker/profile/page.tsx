@@ -1,11 +1,12 @@
 import { SeekerProfileForm } from "@/components/dashboard/SeekerProfileForm";
-
+import { requireDashboardRole } from "@/lib/auth/require-dashboard-role";
 type Props = {
   params: Promise<{ locale: string }>;
 };
 
 export default async function SeekerProfilePage({ params }: Props) {
   const { locale } = await params;
+  await requireDashboardRole(locale, "seeker");
 
   return (
     <div className="space-y-6">
