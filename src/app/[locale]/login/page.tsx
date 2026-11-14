@@ -1,4 +1,3 @@
-
 import { LoginForm } from "@/components/auth/LoginForm";
 import { Link } from "@/i18n/navigation";
 
