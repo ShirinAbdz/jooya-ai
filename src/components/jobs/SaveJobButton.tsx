@@ -1,0 +1,161 @@
+
+"use client";
+
+import { useState } from "react";
+import Link from "next/link";
+import { createClient } from "@/lib/supabase/client";
+
+type Props = {
+  jobId: string;
+  locale: string;
+  isAuthenticated: boolean;
+  canSave: boolean;
+  initialIsSaved: boolean;
+  checkFailed: boolean;
+};
+
+export default function SaveJobButton({
+  jobId,
+  locale,
+  isAuthenticated,
+  canSave,
+  initialIsSaved,
+  checkFailed,
+}: Props) {
+  const isFa = locale === "fa";
+
+  const [isSaved, setIsSaved] = useState(initialIsSaved);
+  const [isLoading, setIsLoading] = useState(false);
+  const [error, setError] = useState("");
+
+  if (!isAuthenticated) {
+    return (
+      <Link
+        href={`/${locale}/login`}
+        className="inline-flex rounded-xl border px-4 py-2 text-sm font-medium hover:bg-accent"
+      >
+        {isFa ? "ورود برای ذخیره آگهی" : "Log in to save this job"}
+      </Link>
+    );
+  }
+
+  if (!canSave) return null;
+
+  if (checkFailed) {
+    return (
+      <p className="text-sm text-destructive">
+        {isFa
+          ? "بررسی وضعیت ذخیره آگهی ممکن نشد."
+          : "Could not check saved job status."}
+      </p>
+    );
+  }
+
+  async function handleToggleSave() {
+    if (isLoading) return;
+
+    setIsLoading(true);
+    setError("");
+
+    try {
+      const supabase = createClient();
+
+      const {
+        data: { user },
+        error: authError,
+      } = await supabase.auth.getUser();
+
+      if (authError || !user) {
+        throw new Error("AUTH_REQUIRED");
+      }
+
+      if (isSaved) {
+        const { error: deleteError } = await supabase
+          .from("saved_jobs")
+          .delete()
+          .eq("job_id", jobId)
+          .eq("seeker_id", user.id);
+
+        if (deleteError) {
+          throw deleteError;
+        }
+
+        setIsSaved(false);
+      } else {
+        const { error: insertError } = await supabase
+          .from("saved_jobs")
+          .insert({
+            job_id: jobId,
+            seeker_id: user.id,
+          });
+
+        if (insertError) {
+          throw insertError;
+        }
+
+        setIsSaved(true);
+      }
+    } catch (err) {
+      const dbError = err as {
+        message?: string;
+        code?: string;
+        details?: string;
+        hint?: string;
+      };
+
+      console.error(
+        "Save job error:",
+        JSON.stringify(
+          {
+            message: dbError.message,
+            code: dbError.code,
+            details: dbError.details,
+            hint: dbError.hint,
+          },
+          null,
+          2,
+        ),
+      );
+
+      setError(
+        isFa
+          ? "ذخیره آگهی انجام نشد. دوباره تلاش کن."
+          : "Could not update saved job. Please try again.",
+      );
+    } finally {
+      setIsLoading(false);
+    }
+  }
+
+  return (
+    <div className="space-y-2">
+      <button
+        type="button"
+        onClick={handleToggleSave}
+        disabled={isLoading}
+        aria-pressed={isSaved}
+        className="inline-flex items-center gap-2 rounded-xl border px-4 py-2 text-sm font-medium transition hover:bg-accent disabled:cursor-not-allowed disabled:opacity-50"
+      >
+        <span aria-hidden="true">{isSaved ? "★" : "☆"}</span>
+
+        {isLoading
+          ? isFa
+            ? "لطفاً صبر کن..."
+            : "Please wait..."
+          : isSaved
+            ? isFa
+              ? "ذخیره‌شده"
+              : "Saved"
+            : isFa
+              ? "ذخیره آگهی"
+              : "Save job"}
+      </button>
+
+      {error && (
+        <p className="text-sm text-destructive" role="alert">
+          {error}
+        </p>
+      )}
+    </div>
+  );
+}

@@ -1,5 +1,17 @@
-import { FileText, BriefcaseBusiness, Bot, UserRound } from "lucide-react";
+
+import Link from "next/link";
+import { connection } from "next/server";
+import {
+  FileText,
+  BriefcaseBusiness,
+  Bot,
+  UserRound,
+  Bookmark,
+  ArrowLeft,
+} from "lucide-react";
+
 import { requireDashboardRole } from "@/lib/auth/require-dashboard-role";
+
 type Props = {
   params: Promise<{ locale: string }>;
 };
@@ -21,7 +33,10 @@ const stats = {
 
 export default async function SeekerDashboardPage({ params }: Props) {
   const { locale } = await params;
+
+  await connection();
   await requireDashboardRole(locale, "seeker");
+
   const isRTL = locale === "fa";
   const currentStats = stats[isRTL ? "fa" : "en"];
 
@@ -56,6 +71,34 @@ export default async function SeekerDashboardPage({ params }: Props) {
         })}
       </div>
 
+      <Link
+        href={`/${locale}/dashboard/seeker/saved-jobs`}
+        className="flex items-center justify-between rounded-xl border bg-card p-6 transition-colors hover:bg-accent"
+      >
+        <div className="flex items-center gap-4">
+          <div className="rounded-lg bg-primary/10 p-3">
+            <Bookmark className="text-primary" size={24} />
+          </div>
+
+          <div>
+            <h3 className="font-semibold">
+              {isRTL ? "آگهی‌های ذخیره‌شده" : "Saved Jobs"}
+            </h3>
+
+            <p className="mt-1 text-sm text-muted-foreground">
+              {isRTL
+                ? "آگهی‌هایی که برای بررسی بعدی ذخیره کرده‌ای ببین."
+                : "View the jobs you saved for later."}
+            </p>
+          </div>
+        </div>
+
+        <ArrowLeft
+          size={20}
+          className={isRTL ? "" : "rotate-180"}
+        />
+      </Link>
+
       <div className="rounded-xl border bg-card p-6">
         <h3 className="font-semibold">
           {isRTL ? "شروع کار با جویا" : "Get Started with Jooya"}
@@ -64,7 +107,7 @@ export default async function SeekerDashboardPage({ params }: Props) {
         <p className="mt-2 text-sm leading-7 text-muted-foreground">
           {isRTL
             ? "رزومه خودت رو بارگذاری کن تا ایجنت‌های هوشمند جویا بتونن در تحلیل رزومه و پیدا کردن فرصت‌های شغلی مناسب کمکت کنن."
-            : "Upload your resume so Jooya's AI agents can help analyze it and find suitable job opportunities."}
+            : "Upload your resume so Jooya's AI agents can help analyze your resume and find suitable job opportunities."}
         </p>
       </div>
     </div>

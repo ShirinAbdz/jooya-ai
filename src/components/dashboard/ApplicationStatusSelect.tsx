@@ -1,0 +1,103 @@
+
+"use client";
+
+import { useState } from "react";
+import { useRouter } from "next/navigation";
+import { createClient } from "@/lib/supabase/client";
+
+type ApplicationStatus =
+  | "pending"
+  | "reviewing"
+  | "shortlisted"
+  | "rejected"
+  | "hired";
+
+type Props = {
+  applicationId: string;
+  initialStatus: ApplicationStatus;
+  locale: string;
+};
+
+export default function ApplicationStatusSelect({
+  applicationId,
+  initialStatus,
+  locale,
+}: Props) {
+  const isFa = locale === "fa";
+  const router = useRouter();
+
+  const [status, setStatus] = useState(initialStatus);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
+
+  const options: { value: ApplicationStatus; fa: string; en: string }[] = [
+    { value: "pending", fa: "در انتظار بررسی", en: "Pending" },
+    { value: "reviewing", fa: "در حال بررسی", en: "Reviewing" },
+    { value: "shortlisted", fa: "منتخب اولیه", en: "Shortlisted" },
+    { value: "rejected", fa: "رد شده", en: "Rejected" },
+    { value: "hired", fa: "استخدام شده", en: "Hired" },
+  ];
+
+  async function handleStatusChange(nextStatus: ApplicationStatus) {
+    if (nextStatus === status) return;
+
+    setLoading(true);
+    setError("");
+
+    const supabase = createClient();
+
+    const { data, error: updateError } = await supabase
+      .from("applications")
+      .update({ status: nextStatus })
+      .eq("id", applicationId)
+      .select("id")
+      .maybeSingle();
+
+    if (updateError || !data) {
+      setError(
+        isFa
+          ? "تغییر وضعیت انجام نشد. دوباره تلاش کنید."
+          : "Could not update application status.",
+      );
+      setLoading(false);
+      return;
+    }
+
+    setStatus(nextStatus);
+    setLoading(false);
+    router.refresh();
+  }
+
+  return (
+    <div className="space-y-2">
+      <label className="block text-sm font-medium">
+        {isFa ? "وضعیت درخواست" : "Application status"}
+      </label>
+
+      <select
+        value={status}
+        disabled={loading}
+        onChange={(event) =>
+          handleStatusChange(event.target.value as ApplicationStatus)
+        }
+        className="w-full rounded-lg border bg-background px-3 py-2 text-sm outline-none transition-colors focus:border-primary disabled:cursor-not-allowed disabled:opacity-60 sm:w-56"
+      >
+        {options.map((option) => (
+          <option key={option.value} value={option.value}>
+            {isFa ? option.fa : option.en}
+          </option>
+        ))}
+      </select>
+
+      {loading && (
+        <p className="text-xs text-muted-foreground">
+          {isFa ? "در حال ذخیره..." : "Saving..."}
+        </p>
+      )}
+
+      {error && (
+        <p className="text-xs text-destructive">{error}</p>
+      )}
+    </div>
+  );
+}

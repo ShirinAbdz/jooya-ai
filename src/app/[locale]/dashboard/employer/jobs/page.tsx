@@ -5,6 +5,7 @@ import {
   MapPin,
   CalendarDays,
   Pencil,
+  Users,
 } from "lucide-react";
 
 import { requireDashboardRole } from "@/lib/auth/require-dashboard-role";
@@ -62,6 +63,7 @@ export default async function EmployerJobsPage({ params }: Props) {
           <h1 className="text-2xl font-bold">
             {isFa ? "آگهی‌های شغلی من" : "My Job Listings"}
           </h1>
+
           <p className="mt-2 text-sm text-muted-foreground">
             {isFa
               ? "آگهی‌های شغلی شرکت خود را مدیریت کنید."
@@ -168,6 +170,14 @@ export default async function EmployerJobsPage({ params }: Props) {
                   >
                     {statusLabels[job.status] ?? job.status}
                   </span>
+
+                  <Link
+                    href={`/${locale}/dashboard/employer/jobs/${job.id}/applicants`}
+                    className="inline-flex items-center gap-2 rounded-lg border px-3 py-2 text-sm transition-colors hover:bg-muted"
+                  >
+                    <Users className="size-4" />
+                    {isFa ? "مشاهده متقاضیان" : "View Applicants"}
+                  </Link>
 
                   <Link
                     href={`/${locale}/dashboard/employer/jobs/${job.id}/edit`}
