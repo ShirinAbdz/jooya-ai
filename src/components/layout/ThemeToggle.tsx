@@ -1,23 +1,12 @@
-
 "use client";
 
-import { useTheme } from "next-themes";
 import { Moon, Sun } from "lucide-react";
-import { useSyncExternalStore } from "react";
-
-function useIsMounted() {
-  return useSyncExternalStore(
-    () => () => {},
-    () => true,
-    () => false,
-  );
-}
+import { useAppTheme } from "@/components/providers";
 
 export function ThemeToggle() {
-  const { resolvedTheme, setTheme } = useTheme();
-  const mounted = useIsMounted();
+  const { resolvedTheme, setTheme } = useAppTheme();
 
-  if (!mounted) {
+  if (!resolvedTheme) {
     return (
       <button
         type="button"

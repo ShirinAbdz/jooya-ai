@@ -9,6 +9,8 @@ import {
 import { AgentsSection } from "@/components/landing/AgentsSection";
 import { HowItWorksSection } from "@/components/landing/HowItWorksSection";
 import { BenefitsSection } from "@/components/landing/BenefitsSection";
+export const instant = false;
+
 export default async function Home() {
   const t = await getTranslations("HomePage");
 

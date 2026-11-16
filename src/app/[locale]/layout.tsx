@@ -4,14 +4,16 @@ import { NextIntlClientProvider } from "next-intl";
 import { getMessages } from "next-intl/server";
 import { hasLocale } from "next-intl";
 import { notFound } from "next/navigation";
+
 import { Providers } from "@/components/providers";
 import { SiteChrome } from "@/components/layout/SiteChrome";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
-
 import { routing } from "@/i18n/routing";
+
 import "../globals.css";
-export const instant = false;
+// export const instant = false;
+
 const geistSans = Geist({
   variable: "--font-geist-sans",
   subsets: ["latin"],
@@ -52,9 +54,7 @@ export default async function RootLayout({ children, params }: Props) {
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
       suppressHydrationWarning
     >
-      <body
-        className={`min-h-full flex flex-col ${geistSans.variable} ${geistMono.variable}`}
-      >
+      <body className="min-h-full flex flex-col">
         <NextIntlClientProvider messages={messages}>
           <Providers>
             <SiteChrome header={<Header />} footer={<Footer />}>
