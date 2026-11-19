@@ -51,3 +51,5 @@ next-env.d.ts
 /UI/
 
 /jooya-slice2-agents/
+
+/supabase/.temp/
