@@ -1,4 +1,3 @@
-
 import Link from "next/link";
 import { connection } from "next/server";
 import {
@@ -11,7 +10,7 @@ import {
 } from "lucide-react";
 
 import { requireDashboardRole } from "@/lib/auth/require-dashboard-role";
-
+export const instant = false;
 type Props = {
   params: Promise<{ locale: string }>;
 };
@@ -93,10 +92,7 @@ export default async function SeekerDashboardPage({ params }: Props) {
           </div>
         </div>
 
-        <ArrowLeft
-          size={20}
-          className={isRTL ? "" : "rotate-180"}
-        />
+        <ArrowLeft size={20} className={isRTL ? "" : "rotate-180"} />
       </Link>
 
       <div className="rounded-xl border bg-card p-6">

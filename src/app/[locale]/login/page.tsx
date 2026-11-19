@@ -1,9 +1,42 @@
+import { connection } from "next/server";
+import { redirect } from "next/navigation";
+
 import { LoginForm } from "@/components/auth/LoginForm";
 import { Link } from "@/i18n/navigation";
+import { createClient } from "@/lib/supabase/server";
+
 export const instant = false;
 
+type LoginPageProps = {
+  params: Promise<{ locale: string }>;
+};
 
-export default function LoginPage() {
+export default async function LoginPage({ params }: LoginPageProps) {
+  await connection();
+
+  const { locale } = await params;
+  const supabase = await createClient();
+
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  if (user) {
+    const { data: profile } = await supabase
+      .from("profiles")
+      .select("role")
+      .eq("id", user.id)
+      .single();
+
+    if (profile?.role === "seeker") {
+      redirect(`/${locale}/dashboard/seeker`);
+    }
+
+    if (profile?.role === "employer") {
+      redirect(`/${locale}/dashboard/employer`);
+    }
+  }
+
   return (
     <main className="flex flex-1 items-center justify-center px-4 py-16">
       <div className="w-full max-w-md space-y-6 rounded-2xl border bg-card p-6 shadow-sm sm:p-8">
