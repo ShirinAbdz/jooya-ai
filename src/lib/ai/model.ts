@@ -1,7 +1,9 @@
+import { createGroq } from "@ai-sdk/groq";
 
-import { google } from "@ai-sdk/google";
+export const MODEL_ID = process.env.AI_MODEL ?? "openai/gpt-oss-20b";
 
-export const MODEL_ID =
-  process.env.AI_MODEL ?? "gemini-2.5-flash";
+const groq = createGroq({
+  apiKey: process.env.GROQ_API_KEY,
+});
 
-export const model = () => google(MODEL_ID);
+export const model = () => groq(MODEL_ID);
