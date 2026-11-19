@@ -49,3 +49,5 @@ next-env.d.ts
 *.pdf
 
 /UI/
+
+/jooya-slice2-agents/
