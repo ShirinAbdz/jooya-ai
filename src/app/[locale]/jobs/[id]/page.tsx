@@ -197,7 +197,11 @@ export default async function JobDetailsPage({ params }: Props) {
       userRole = profile?.role ?? null;
     }
 
-    if (userRole === "seeker" && !applicationCheckFailed) {
+    if (
+      userRole === "seeker" &&
+      !applicationCheckFailed &&
+      job.source_type === "direct"
+    ) {
       const { data: application, error: applicationError } = await supabase
         .from("applications")
         .select("status")
@@ -232,7 +236,8 @@ export default async function JobDetailsPage({ params }: Props) {
   }
 
   const websiteUrl = safeWebsiteUrl(job.website_url);
-
+  const isExternal = job.source_type === "external";
+  const sourceUrl = safeWebsiteUrl(job.source_url);
   const workplace = job.workplace_type ? t[job.workplace_type] : null;
 
   const employment = job.employment_type ? t[job.employment_type] : null;
@@ -279,7 +284,17 @@ export default async function JobDetailsPage({ params }: Props) {
               <p className="mt-2 text-muted-foreground">
                 {job.company_name || t.company}
               </p>
-
+              {isExternal ? (
+                <span className="mt-3 inline-flex rounded-full bg-muted px-3 py-1 text-xs text-muted-foreground">
+                  {isFa
+                    ? `منبع آگهی: ${job.source_name || "سایت کاریابی"}`
+                    : `Source: ${job.source_name || "Job board"}`}
+                </span>
+              ) : (
+                <span className="mt-3 inline-flex rounded-full bg-primary/10 px-3 py-1 text-xs text-primary">
+                  {isFa ? "ثبت‌شده در جویا" : "Posted on Jooya"}
+                </span>
+              )}
               {validPublishedDate && (
                 <p className="mt-3 text-sm text-muted-foreground">
                   {t.published}: {validPublishedDate}
@@ -388,42 +403,79 @@ export default async function JobDetailsPage({ params }: Props) {
         )}
 
         <section className="rounded-2xl border bg-card p-6 sm:p-8">
-          <h2 className="mb-5 text-xl font-bold">{t.apply}</h2>
+          {isExternal ? (
+            <>
+              <h2 className="mb-5 text-xl font-bold">
+                {isFa ? "مشاهده و درخواست آگهی" : "View and apply"}
+              </h2>
 
-          {applicationCheckFailed ? (
-            <p className="text-sm text-destructive">{t.unavailable}</p>
-          ) : !user ? (
-            <div className="space-y-3">
-              <p className="text-sm text-muted-foreground">{t.loginToApply}</p>
-
-              <Link
-                href={`/${locale}/login`}
-                className="inline-flex rounded-xl bg-primary px-5 py-3 text-sm font-medium text-primary-foreground"
-              >
-                {isFa ? "ورود به حساب کاربری" : "Log in"}
-              </Link>
-            </div>
-          ) : userRole !== "seeker" ? (
-            <p className="text-sm text-muted-foreground">
-              {t.employerCannotApply}
-            </p>
-          ) : existingApplication ? (
-            <div className="space-y-3">
-              <p className="text-sm text-muted-foreground">
-                {t.alreadyApplied}
+              <p className="mb-5 text-sm leading-7 text-muted-foreground">
+                {isFa
+                  ? `این فرصت شغلی از ${job.source_name || "یک سایت کاریابی"} دریافت شده است. برای مشاهده جزئیات و ارسال درخواست، به سایت اصلی مراجعه کنید.`
+                  : `This job was listed on ${job.source_name || "an external job board"}. Visit the original website to view details and apply.`}
               </p>
 
-              <div className="rounded-xl bg-primary/10 p-4">
-                <p className="text-sm font-medium">{t.applicationStatus}</p>
-
-                <p className="mt-2 font-semibold text-primary">
-                  {t[existingApplication.status as keyof typeof t] ??
-                    existingApplication.status}
+              {sourceUrl ? (
+                <a
+                  href={sourceUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex rounded-xl bg-primary px-5 py-3 text-sm font-medium text-primary-foreground transition-opacity hover:opacity-90"
+                >
+                  {isFa
+                    ? "مشاهده آگهی در سایت اصلی"
+                    : "View original job posting"}
+                </a>
+              ) : (
+                <p className="text-sm text-muted-foreground">
+                  {isFa
+                    ? "لینک اصلی این آگهی در دسترس نیست."
+                    : "The original job link is unavailable."}
                 </p>
-              </div>
-            </div>
+              )}
+            </>
           ) : (
-            <ApplyJobForm jobId={id} locale={locale} />
+            <>
+              <h2 className="mb-5 text-xl font-bold">{t.apply}</h2>
+
+              {applicationCheckFailed ? (
+                <p className="text-sm text-destructive">{t.unavailable}</p>
+              ) : !user ? (
+                <div className="space-y-3">
+                  <p className="text-sm text-muted-foreground">
+                    {t.loginToApply}
+                  </p>
+
+                  <Link
+                    href={`/${locale}/login`}
+                    className="inline-flex rounded-xl bg-primary px-5 py-3 text-sm font-medium text-primary-foreground"
+                  >
+                    {isFa ? "ورود به حساب کاربری" : "Log in"}
+                  </Link>
+                </div>
+              ) : userRole !== "seeker" ? (
+                <p className="text-sm text-muted-foreground">
+                  {t.employerCannotApply}
+                </p>
+              ) : existingApplication ? (
+                <div className="space-y-3">
+                  <p className="text-sm text-muted-foreground">
+                    {t.alreadyApplied}
+                  </p>
+
+                  <div className="rounded-xl bg-primary/10 p-4">
+                    <p className="text-sm font-medium">{t.applicationStatus}</p>
+
+                    <p className="mt-2 font-semibold text-primary">
+                      {t[existingApplication.status as keyof typeof t] ??
+                        existingApplication.status}
+                    </p>
+                  </div>
+                </div>
+              ) : (
+                <ApplyJobForm jobId={id} locale={locale} />
+              )}
+            </>
           )}
         </section>
       </article>

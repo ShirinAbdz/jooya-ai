@@ -7,7 +7,6 @@ import { requireDashboardRole } from "@/lib/auth/require-dashboard-role";
 import type { PublicJob } from "@/components/jobs/types";
 export const instant = false;
 
-
 type Props = {
   params: Promise<{ locale: string }>;
 };
@@ -122,6 +121,15 @@ export default async function SavedJobsPage({ params }: Props) {
                     {job.company_name ??
                       (isFa ? "شرکت نامشخص" : "Unknown company")}
                   </p>
+                  <span className="mt-2 inline-flex rounded-full bg-muted px-2.5 py-1 text-xs text-muted-foreground">
+                    {job.source_type === "external"
+                      ? isFa
+                        ? `منبع: ${job.source_name || "سایت کاریابی"}`
+                        : `Source: ${job.source_name || "Job board"}`
+                      : isFa
+                        ? "ثبت‌شده در جویا"
+                        : "Posted on Jooya"}
+                  </span>
                 </div>
 
                 <BriefcaseBusiness

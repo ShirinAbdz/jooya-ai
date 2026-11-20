@@ -30,7 +30,7 @@ const experienceLabels: Record<string, { fa: string; en: string }> = {
 
 export default function JobCard({ job, locale }: Props) {
   const isFa = locale === "fa";
-
+  const isExternal = job.source_type === "external";
   const salary = (() => {
     if (job.salary_min == null && job.salary_max == null) return null;
 
@@ -108,6 +108,19 @@ export default function JobCard({ job, locale }: Props) {
           <p className="mt-1 text-sm text-muted-foreground">
             {job.company_name}
           </p>
+          <div className="mt-2">
+            {isExternal ? (
+              <span className="inline-flex rounded-full bg-muted px-2.5 py-1 text-xs text-muted-foreground">
+                {isFa
+                  ? `منبع: ${job.source_name || "سایت کاریابی"}`
+                  : `Source: ${job.source_name || "Job board"}`}
+              </span>
+            ) : (
+              <span className="inline-flex rounded-full bg-primary/10 px-2.5 py-1 text-xs text-primary">
+                {isFa ? "ثبت‌شده در جویا" : "Posted on Jooya"}
+              </span>
+            )}
+          </div>
         </div>
       </div>
 
@@ -172,7 +185,13 @@ export default function JobCard({ job, locale }: Props) {
           href={`/${locale}/jobs/${job.id}`}
           className="inline-flex items-center gap-2 rounded-lg bg-primary px-4 py-2.5 text-sm font-medium text-primary-foreground transition-opacity hover:opacity-90"
         >
-          {isFa ? "مشاهده جزئیات و درخواست همکاری" : "View details and apply"}
+          {isExternal
+            ? isFa
+              ? "مشاهده جزئیات آگهی"
+              : "View job details"
+            : isFa
+              ? "مشاهده جزئیات و درخواست همکاری"
+              : "View details and apply"}
         </Link>
       </div>
     </article>

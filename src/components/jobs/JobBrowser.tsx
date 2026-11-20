@@ -25,9 +25,11 @@ export default function JobBrowser({ jobs, locale }: Props) {
     return jobs.filter((job) => {
       const searchableText = [
         job.title,
+        job.company_name ?? "",
         job.description,
-        job.company_name,
-        ...job.skills,
+        job.location ?? "",
+        job.source_name ?? "",
+        ...(job.skills ?? []),
       ]
         .join(" ")
         .toLocaleLowerCase(locale);
