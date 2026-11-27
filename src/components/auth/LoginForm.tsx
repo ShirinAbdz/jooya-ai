@@ -72,7 +72,7 @@ export function LoginForm() {
     <form onSubmit={handleSubmit(onSubmit)} className="space-y-5">
       <div className="space-y-2">
         <Label htmlFor="email">ایمیل</Label>
-        <Input id="email" type="email" {...register("email")} />
+        <Input className="h-10 rounded-xl" id="email" type="email" {...register("email")} />
         {errors.email && (
           <p className="text-sm text-destructive">
             ایمیل معتبر وارد کن.
@@ -100,7 +100,7 @@ export function LoginForm() {
         </p>
       )}
 
-      <Button type="submit" className="w-full" disabled={isLoading}>
+      <Button type="submit" className="h-10 w-full rounded-full" disabled={isLoading}>
         {isLoading ? "در حال ورود..." : "ورود به حساب"}
       </Button>
     </form>
