@@ -25,13 +25,9 @@ export default async function DashboardLayout({
 
   const {
     data: { user },
-    error: authError,
   } = await supabase.auth.getUser();
 
-  console.log("DASHBOARD AUTH:", {
-    hasUser: Boolean(user),
-    authError: authError?.message ?? null,
-  });
+
 
   if (!user) redirect(`/${locale}/login`);
 

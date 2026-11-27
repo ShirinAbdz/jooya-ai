@@ -13,6 +13,9 @@ import {
   Building2,
   Menu,
   LogOut,
+  Sparkles,
+  ScanSearch,
+  ClipboardList,
 } from "lucide-react";
 import { useState } from "react";
 import { useRouter } from "@/i18n/navigation";
@@ -46,6 +49,21 @@ const navigation = {
           label: "رزومه‌های من",
           href: "/dashboard/seeker/resumes",
           icon: FileText,
+        },
+        {
+          label: "پیشنهادهای شغلی",
+          href: "/dashboard/seeker/recommendations",
+          icon: Sparkles,
+        },
+        {
+          label: "درخواست‌های من",
+          href: "/dashboard/seeker/applications",
+          icon: ClipboardList,
+        },
+        {
+          label: "تحلیل رزومه",
+          href: "/dashboard/seeker/resume-analysis",
+          icon: ScanSearch,
         },
         { label: "فرصت‌های شغلی", href: "/jobs", icon: BriefcaseBusiness },
         {
@@ -114,6 +132,21 @@ const navigation = {
           label: "My Resumes",
           href: "/dashboard/seeker/resumes",
           icon: FileText,
+        },
+        {
+          label: "Job Suggestions",
+          href: "/dashboard/seeker/recommendations",
+          icon: Sparkles,
+        },
+        {
+          label: "My Applications",
+          href: "/dashboard/seeker/applications",
+          icon: ClipboardList,
+        },
+        {
+          label: "Resume Analysis",
+          href: "/dashboard/seeker/resume-analysis",
+          icon: ScanSearch,
         },
         { label: "Find Jobs", href: "/jobs", icon: BriefcaseBusiness },
         { label: "AI Agents", href: "/dashboard/seeker/agents", icon: Bot },
@@ -197,7 +230,7 @@ export function DashboardShell({ children }: DashboardShellProps) {
     <div className="flex h-full flex-col">
       <div className="border-b p-6">
         <Link href="/" className="text-xl font-bold text-primary">
-          Jooya AI
+          Jooya
         </Link>
 
         <p className="mt-2 text-sm text-muted-foreground">
@@ -216,7 +249,7 @@ export function DashboardShell({ children }: DashboardShellProps) {
               href={item.href}
               className={`flex items-center gap-3 rounded-lg px-3 py-3 text-sm transition-colors ${
                 isActive
-                  ? "bg-primary text-primary-foreground"
+                  ? "bg-primary/10 font-semibold text-primary"
                   : "text-muted-foreground hover:bg-accent hover:text-accent-foreground"
               }`}
             >
@@ -248,7 +281,7 @@ export function DashboardShell({ children }: DashboardShellProps) {
   );
 
   return (
-    <div dir={isRTL ? "rtl" : "ltr"} className="flex min-h-screen bg-muted/30">
+    <div dir={isRTL ? "rtl" : "ltr"} className="flex min-h-screen bg-brand-soft bg-muted/30">
       {/* Desktop Sidebar */}
       <aside className="hidden w-64 shrink-0 border-e bg-card md:block">
         {sidebarContent}

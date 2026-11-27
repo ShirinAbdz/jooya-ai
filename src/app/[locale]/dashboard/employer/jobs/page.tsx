@@ -7,7 +7,7 @@ import {
   Pencil,
   Users,
 } from "lucide-react";
-
+import { connection } from "next/server";
 import { requireDashboardRole } from "@/lib/auth/require-dashboard-role";
 import { createClient } from "@/lib/supabase/server";
 
@@ -18,7 +18,7 @@ type Props = {
 export default async function EmployerJobsPage({ params }: Props) {
   const { locale } = await params;
   const isFa = locale === "fa";
-
+await connection();
   await requireDashboardRole(locale, "employer");
 
   const supabase = await createClient();
