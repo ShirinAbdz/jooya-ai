@@ -272,7 +272,7 @@ export default async function JobDetailsPage({ params }: Props) {
       </Link>
 
       <article className="space-y-8">
-        <header className="rounded-2xl border bg-card p-6 shadow-sm sm:p-8">
+        <header className="rounded-3xl border bg-card p-6 shadow-sm shadow-primary/5 sm:p-8">
           <div className="flex flex-col gap-5 sm:flex-row sm:items-start">
             <div className="flex size-16 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-2xl font-bold text-primary">
               {(job.company_name || job.title).charAt(0).toUpperCase()}

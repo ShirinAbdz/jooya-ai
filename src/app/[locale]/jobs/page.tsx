@@ -23,9 +23,9 @@ export default async function JobsPage({ params }: Props) {
   const jobs = (data ?? []) as PublicJob[];
 
   return (
-    <main className="container mx-auto min-h-screen px-4 py-12">
-      <div className="mb-8">
-        <div className="mb-3 flex size-12 items-center justify-center rounded-xl bg-primary/10">
+    <main className="bg-brand-soft flex-1"><div className="container mx-auto min-h-screen px-4 py-12">
+      <div className="mb-8 text-center">
+        <div className="mx-auto mb-3 flex size-12 items-center justify-center rounded-xl bg-primary/10">
           <BriefcaseBusiness className="size-6 text-primary" />
         </div>
 
@@ -33,7 +33,7 @@ export default async function JobsPage({ params }: Props) {
           {isFa ? "فرصت‌های شغلی" : "Explore Jobs"}
         </h1>
 
-        <p className="mt-3 max-w-2xl text-muted-foreground">
+        <p className="mx-auto mt-3 max-w-2xl text-muted-foreground">
           {isFa
             ? "فرصت‌های شغلی جدید رو پیدا کن و موقعیت مناسب خودت رو انتخاب کن."
             : "Discover new opportunities and find the right role for you."}
@@ -49,6 +49,6 @@ export default async function JobsPage({ params }: Props) {
       ) : (
         <JobBrowser jobs={jobs} locale={locale} />
       )}
-    </main>
+    </div></main>
   );
 }
