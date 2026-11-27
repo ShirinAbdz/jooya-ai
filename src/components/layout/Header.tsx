@@ -2,8 +2,9 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Link } from "@/i18n/navigation";
-import { useTranslations } from "next-intl";
+import { Link, usePathname } from "@/i18n/navigation";
+import { useLocale, useTranslations } from "next-intl";
+import { Brand } from "@/components/shared/Brand";
 import { LangSwitch } from "./LangSwitch";
 import { ThemeToggle } from "./ThemeToggle";
 import { createClient } from "@/lib/supabase/client";
@@ -12,6 +13,8 @@ type UserRole = "seeker" | "employer";
 
 export function Header() {
   const t = useTranslations("Navigation");
+  const locale = useLocale();
+  const pathname = usePathname();
 
   const [auth, setAuth] = useState<{
     loading: boolean;
@@ -103,61 +106,78 @@ export function Header() {
       ? "/dashboard/employer"
       : "/dashboard/seeker";
 
+  const isFa = locale === "fa";
+  const navLinks = [
+    { href: "/", label: t("home") },
+    { href: "/jobs", label: t("jobs") },
+    { href: "/technologies", label: t("technologies") },
+    { href: "/about", label: isFa ? "درباره ما" : "About" },
+  ] as const;
+
   return (
-    <header className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur">
-      <div className="container mx-auto flex h-16 items-center justify-between px-4">
-        <Link href="/" className="text-xl font-bold">
-          Jooya<span className="text-primary">.</span>
-        </Link>
+    <header className="sticky top-0 z-50 w-full border-b bg-background/85 backdrop-blur-lg">
+      <div className="container mx-auto flex h-16 items-center justify-between gap-4 px-4">
+        <Brand />
 
-        <nav className="hidden items-center gap-6 md:flex">
-          <Link href="/" className="text-sm hover:text-primary">
-            {t("home")}
-          </Link>
-
-          <Link href="/jobs" className="text-sm hover:text-primary">
-            {t("jobs")}
-          </Link>
-
-          <Link href="/technologies" className="text-sm hover:text-primary">
-            {t("technologies")}
-          </Link>
+        <nav className="hidden items-center gap-1 md:flex">
+          {navLinks.map((item) => {
+            const active =
+              item.href === "/"
+                ? pathname === "/"
+                : pathname.startsWith(item.href);
+            return (
+              <Link
+                key={item.href}
+                href={item.href}
+                className={`rounded-full px-4 py-2 text-sm transition-colors ${
+                  active
+                    ? "bg-primary/10 font-semibold text-primary"
+                    : "text-muted-foreground hover:bg-accent hover:text-foreground"
+                }`}
+              >
+                {item.label}
+              </Link>
+            );
+          })}
         </nav>
 
         <div className="flex items-center gap-2">
           <LangSwitch />
           <ThemeToggle />
 
-          {!auth.loading && (
-            auth.isAuthenticated ? (
+          {!auth.loading &&
+            (auth.isAuthenticated ? (
               auth.role && (
                 <Link
                   href={dashboardHref}
-                  className="rounded-md bg-primary px-3 py-2 text-sm text-primary-foreground hover:opacity-90"
+                  className="rounded-full bg-primary px-4 py-2 text-sm font-medium text-primary-foreground shadow-sm shadow-primary/30 hover:opacity-90"
                 >
                   {auth.role === "employer"
-                    ? auth.role === "employer" ? "پنل کارفرما" : "Dashboard"
-                    : "پنل کارجو"}
+                    ? isFa
+                      ? "پنل کارفرما"
+                      : "Employer panel"
+                    : isFa
+                      ? "پنل کارجو"
+                      : "Seeker panel"}
                 </Link>
               )
             ) : (
               <>
                 <Link
                   href="/login"
-                  className="hidden rounded-md px-3 py-2 text-sm hover:bg-accent sm:inline-flex"
+                  className="hidden rounded-full px-4 py-2 text-sm hover:bg-accent sm:inline-flex"
                 >
                   {t("login")}
                 </Link>
 
                 <Link
                   href="/signup"
-                  className="rounded-md bg-primary px-3 py-2 text-sm text-primary-foreground hover:opacity-90"
+                  className="rounded-full bg-primary px-4 py-2 text-sm font-medium text-primary-foreground shadow-sm shadow-primary/30 hover:opacity-90"
                 >
                   {t("signup")}
                 </Link>
               </>
-            )
-          )}
+            ))}
         </div>
       </div>
     </header>
