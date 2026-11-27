@@ -6,7 +6,8 @@ import { routing } from "./i18n/routing";
 export async function proxy(request: NextRequest) {
   const isApiRoute = request.nextUrl.pathname.startsWith("/api/");
 
-  const response = isApiRoute
+  // "let" because for API routes we rebuild the response after a token refresh.
+  let response = isApiRoute
     ? NextResponse.next({ request })
     : createMiddleware(routing)(request);
 
@@ -20,9 +21,16 @@ export async function proxy(request: NextRequest) {
         },
 
         setAll(cookiesToSet, headers) {
+          // Update the request cookies first, so what we read later is fresh.
           cookiesToSet.forEach(({ name, value }) => {
             request.cookies.set(name, value);
           });
+
+          // For API routes: rebuild the response so the route handler
+          // receives the refreshed cookies (not the old expired ones).
+          if (isApiRoute) {
+            response = NextResponse.next({ request });
+          }
 
           cookiesToSet.forEach(({ name, value, options }) => {
             response.cookies.set(name, value, options);
