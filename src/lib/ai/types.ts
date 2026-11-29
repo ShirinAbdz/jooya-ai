@@ -6,4 +6,6 @@ export type CandidateProfile = {
   experienceYears: number;
   education: string | null;
   location: string | null;
+  // Filled only when the seeker picks a resume (copied from the resume).
+  recentRoles?: { title: string; company: string }[];
 };

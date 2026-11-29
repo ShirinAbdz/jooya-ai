@@ -35,6 +35,7 @@ export async function runJobMatcher(a: {
         experienceYears: a.profile.experienceYears,
         education: a.profile.education,
         location: a.profile.location,
+        recentRoles: a.profile.recentRoles ?? null,
       },
       preferences: a.preferences ?? null,
     }),
