@@ -12,7 +12,7 @@ export async function parseResumeText(text: string) {
       "Never add skills, employers, dates or numbers that are not in the text. Use null when unknown.",
     prompt: text,
     output: Output.object({ schema: ParsedResume }),
-    maxOutputTokens: 3000,
+    maxOutputTokens: 6000,
   });
   return { resume: r.output, tokens: r.totalUsage?.totalTokens ?? 0 };
 }

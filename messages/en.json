@@ -103,5 +103,47 @@
     "signupSubtitle": "Create your account in less than a minute.",
     "haveAccount": "Already have an account?",
     "loginLink": "Log in"
+  },
+  "en": {
+    "Resumes": {
+      "title": "My Resumes",
+      "subtitle": "Upload your resume so Jooya's AI agents can read it and help you.",
+      "upload": "Upload resume",
+      "uploading": "Uploading and analyzing...",
+      "uploadHint": "English PDF only, max 2 MB, up to 5 resumes.",
+      "uploaded": "Resume uploaded and analyzed.",
+      "empty": "You haven't uploaded a resume yet.",
+      "emptyHint": "Upload your first resume.",
+      "view": "View result",
+      "hide": "Hide",
+      "delete": "Delete",
+      "confirmDelete": "This resume will be deleted permanently. Are you sure?",
+      "deleted": "Resume deleted.",
+      "loadFailed": "Could not load your resumes. Please try again.",
+      "kb": "KB",
+      "status": {
+        "uploaded": "Uploaded",
+        "parsed": "Analyzed",
+        "failed": "Failed"
+      },
+      "sections": {
+        "summary": "Summary",
+        "skills": "Skills",
+        "experience": "Experience",
+        "education": "Education"
+      },
+      "errors": {
+        "generic": "Something went wrong. Please try again.",
+        "UNAUTHENTICATED": "Please log in again.",
+        "FORBIDDEN": "Only job seekers can upload resumes.",
+        "INVALID_FILE": "Only PDF files are accepted.",
+        "FILE_TOO_LARGE": "The file must be 2 MB or smaller.",
+        "RESUME_LIMIT": "You reached the limit of 5 resumes. Delete one first.",
+        "RATE_LIMIT_EXCEEDED": "Too many attempts. Try again in a few minutes.",
+        "UNREADABLE_PDF": "Could not read text from this PDF. Upload a PDF with selectable text (not a scan).",
+        "UNSUPPORTED_LANGUAGE": "Only English resumes are supported for now.",
+        "PARSE_FAILED": "The file was saved but the analysis failed. Delete it and upload again."
+      }
+    }
   }
 }
