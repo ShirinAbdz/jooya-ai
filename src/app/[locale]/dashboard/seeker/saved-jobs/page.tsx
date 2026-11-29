@@ -1,5 +1,5 @@
 import Link from "next/link";
-// import { connection } from "next/server";
+import { connection } from "next/server";
 import { Bookmark, BriefcaseBusiness, MapPin } from "lucide-react";
 
 import { createClient } from "@/lib/supabase/server";
@@ -14,7 +14,7 @@ type Props = {
 export default async function SavedJobsPage({ params }: Props) {
   const { locale } = await params;
 
-  //   await connection();
+  await connection();
   await requireDashboardRole(locale, "seeker");
 
   const isFa = locale === "fa";

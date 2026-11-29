@@ -36,12 +36,12 @@ export async function runResumeAnalyzer(a: {
     quote.trim() !== "" && haystack.includes(norm(quote));
 
   // Keep only strengths whose quote really exists in the resume.
-  const strengths = out.strengths
+  const strengths = (out.strengths ?? [])
     .filter((item) => found(item.evidence))
     .slice(0, 5);
 
   // For improvements, blank out a quote that is not really in the resume.
-  const improvements = out.improvements.slice(0, 6).map((item) => ({
+  const improvements = (out.improvements ?? []).slice(0, 6).map((item) => ({
     ...item,
     evidence: found(item.evidence) ? item.evidence : "",
   }));
@@ -57,7 +57,7 @@ export async function runResumeAnalyzer(a: {
   };
 
   return {
-    summary: out.summary,
+    summary: out.summary ?? "",
     strengths,
     improvements,
     stats,

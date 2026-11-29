@@ -97,6 +97,15 @@ export async function POST(request: Request) {
       "Resume Analyzer API failed:",
       error instanceof Error ? error.message : "unknown error",
     );
-    return json("RESUME_ANALYZER_FAILED", 500);
+    return NextResponse.json(
+      {
+        error: "RESUME_ANALYZER_FAILED",
+        // Only while developing: show the reason to speed up debugging.
+        ...(process.env.NODE_ENV !== "production" && {
+          detail: error instanceof Error ? error.message : "unknown",
+        }),
+      },
+      { status: 500 },
+    );
   }
 }
