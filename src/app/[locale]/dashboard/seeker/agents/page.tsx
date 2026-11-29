@@ -4,6 +4,7 @@ import { getTranslations } from "next-intl/server";
 import { requireDashboardRole } from "@/lib/auth/require-dashboard-role";
 import { createClient } from "@/lib/supabase/server";
 import { JobMatcherCard } from "@/components/dashboard/JobMatcherCard";
+import { ResumeAnalyzerCard } from "@/components/dashboard/ResumeAnalyzerCard";
 
 export const instant = false;
 
@@ -33,6 +34,8 @@ export default async function SeekerAgentsPage({ params }: Props) {
         <h1 className="text-2xl font-bold">{t("title")}</h1>
         <p className="mt-2 text-sm text-muted-foreground">{t("subtitle")}</p>
       </div>
+
+      <ResumeAnalyzerCard resumes={data ?? []} />
 
       <JobMatcherCard resumes={data ?? []} />
     </div>

@@ -86,7 +86,8 @@ export async function runResumeAnalyzer(a: {
     // Small models compare dates badly ("2026 is in the future" when it is not),
     // and they cannot see links or contact details. Drop those complaints.
     .filter(
-      (item) => !UNRELIABLE_FEEDBACK.test(`${item.issue} ${item.suggestion}`),
+      (item) =>
+        !UNRELIABLE_FEEDBACK.test(`${item.issue} ${item.suggestion}`),
     )
     .map((item) => ({
       ...item,
