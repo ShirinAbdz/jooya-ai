@@ -13,9 +13,11 @@ export const ParsedResume = z.object({
       title: z.string(),
       period: z.string().nullable(),
       bullets: z.array(z.string()),
-    })
+    }),
   ),
-  education: z.array(z.object({ school: z.string(), degree: z.string().nullable() })),
+  education: z.array(
+    z.object({ school: z.string(), degree: z.string().nullable() }),
+  ),
 });
 export type ParsedResume = z.infer<typeof ParsedResume>;
 
@@ -27,7 +29,9 @@ export const JobAnalysis = z.object({
 });
 export type JobAnalysis = z.infer<typeof JobAnalysis>;
 
-export const QuestionTexts = z.object({ questions: z.array(z.object({ text: z.string() })) });
+export const QuestionTexts = z.object({
+  questions: z.array(z.object({ text: z.string() })),
+});
 
 export const Answer = z.object({
   questionId: z.string(),
@@ -45,30 +49,37 @@ export const Rewrite = z.object({
       after: z.string(),
       sourceType: z.enum(["resume", "answer"]),
       sourceRef: z.string(), // the resume sentence/skill, or the question id
-    })
+    }),
   ),
 });
 export type Change = z.infer<typeof Rewrite>["changes"][number];
 
 export const Verification = z.object({
-  checks: z.array(z.object({ id: z.string(), supported: z.boolean(), reason: z.string() })),
+  checks: z.array(
+    z.object({ id: z.string(), supported: z.boolean(), reason: z.string() }),
+  ),
 });
 
 export const MatcherResult = z.object({
   queries: z.array(z.string()),
-  matches: z.array(z.object({ jobId: z.string(), reasons: z.array(z.string()) })),
+  matches: z.array(
+    z.object({ jobId: z.string(), reasons: z.array(z.string()) }),
+  ),
 });
 
 export const Rubric = z.object({
-  criteria: z.array(z.object({ id: z.string(), name: z.string(), weight: z.number() })),
+  criteria: z.array(
+    z.object({ id: z.string(), name: z.string(), weight: z.number() }),
+  ),
 });
 
 export const ResumeScore = z.object({
-  criteria: z.array(z.object({ id: z.string(), score: z.number(), evidence: z.string() })),
+  criteria: z.array(
+    z.object({ id: z.string(), score: z.number(), evidence: z.string() }),
+  ),
   summary: z.string(),
   concerns: z.array(z.string()),
 });
-
 
 export const ResumeAnalysis = z.object({
   summary: z.string(),
@@ -82,3 +93,5 @@ export const ResumeAnalysis = z.object({
     }),
   ),
 });
+
+export type ResumeAnalysis = z.infer<typeof ResumeAnalysis>;

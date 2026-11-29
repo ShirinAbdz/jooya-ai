@@ -13,6 +13,8 @@ export async function runResumeAnalyzer(a: {
   const lang = a.locale === "fa" ? "Persian" : "English";
   const text = resumeToText(a.resume);
 
+  const today = new Date().toISOString().slice(0, 10);
+
   const system = [
     "You are Jooya's Resume Analyzer. Review the resume and give honest, useful feedback.",
     "You MUST fill every field. Never return an empty object.",
@@ -23,6 +25,8 @@ export async function runResumeAnalyzer(a: {
     "Ignore name, gender, age, nationality and photo. Judge only the content.",
     `Write summary, points, issues and suggestions in ${lang}. Keep evidence in the original language.`,
     "Give 3 to 5 strengths and 3 to 6 improvements, most important first.",
+    `Today is ${today}. Dates up to today are in the past and are valid; only comment on dates that are after today.`,
+    "You only see the resume's summary, skills, work experience and education (school and degree). Contact details, graduation years and visual layout are NOT part of your input, so never comment on them.",
   ].join("\n");
 
   const prompt = `Analyze this resume and return the full analysis.\n\nRESUME:\n${text}`;
