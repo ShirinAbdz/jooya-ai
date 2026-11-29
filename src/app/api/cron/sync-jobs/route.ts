@@ -3,7 +3,7 @@
 import { fetchAllExternalJobs } from "@/lib/jobs/aggregator/sources";
 import { syncExternalJobs } from "@/lib/jobs/aggregator/sync-jobs";
 
-export const runtime = "nodejs";
+// export const runtime = "nodejs";
 export const maxDuration = 60;
 
 export async function GET(request: Request) {
