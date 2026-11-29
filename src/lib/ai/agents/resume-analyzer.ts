@@ -6,6 +6,10 @@ import { norm, resumeToText } from "../text";
 // Resume Analyzer: reads ONE parsed resume and explains strengths and what to improve.
 // It never edits the resume and never invents facts. Every strength must quote
 // the resume, and we verify those quotes in plain code (anti-hallucination).
+// Feedback we cannot trust: date-in-the-future claims and links/contact details.
+const UNRELIABLE_FEEDBACK =
+  /future|beyond the current date|after today|آینده|بعد از تاریخ امروز|portfolio|github profile|linkedin|contact|e-?mail|phone|پورتفولیو|لینکدین|اطلاعات تماس|ایمیل|شماره تماس/i;
+
 export async function runResumeAnalyzer(a: {
   resume: ParsedResume;
   locale: "fa" | "en";
@@ -79,6 +83,11 @@ export async function runResumeAnalyzer(a: {
   const improvements = (out.improvements ?? [])
     // The model cannot see graduation years, so education feedback is unreliable.
     .filter((item) => item.area !== "education")
+    // Small models compare dates badly ("2026 is in the future" when it is not),
+    // and they cannot see links or contact details. Drop those complaints.
+    .filter(
+      (item) => !UNRELIABLE_FEEDBACK.test(`${item.issue} ${item.suggestion}`),
+    )
     .map((item) => ({
       ...item,
       suggestion: stripExampleNumbers(item.suggestion),
