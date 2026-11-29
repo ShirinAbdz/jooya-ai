@@ -13,24 +13,47 @@ export async function runResumeAnalyzer(a: {
   const lang = a.locale === "fa" ? "Persian" : "English";
   const text = resumeToText(a.resume);
 
-  const res = await generateText({
-    model: model(),
-    system: [
-      "You are Jooya's Resume Analyzer. Review the resume and give honest, useful feedback.",
-      "Strengths: for each, 'evidence' must be a SHORT quote copied EXACTLY from the resume text.",
-      "Improvements: say what is weak or missing and HOW to improve it. 'evidence' is an exact quote of the weak text, or an empty string when something is missing.",
-      "Never invent skills, employers, dates, numbers or achievements. Never write fake example numbers.",
-      "Suggestions may only tell the user what kind of real information to add (for example: add a measurable result if it is true).",
-      "Ignore name, gender, age, nationality and photo. Judge only the content.",
-      `Write summary, points, issues and suggestions in ${lang}. Keep evidence in the original language.`,
-      "Give at most 5 strengths and at most 6 improvements, most important first.",
-    ].join("\n"),
-    prompt: text,
-    output: Output.object({ schema: ResumeAnalysis }),
-    maxOutputTokens: 3000,
-  });
+  const system = [
+    "You are Jooya's Resume Analyzer. Review the resume and give honest, useful feedback.",
+    "You MUST fill every field. Never return an empty object.",
+    "Strengths: for each, 'evidence' must be a SHORT quote copied EXACTLY from the resume text.",
+    "Improvements: say what is weak or missing and HOW to improve it. 'evidence' is an exact quote of the weak text, or an empty string when something is missing.",
+    "Never invent skills, employers, dates, numbers or achievements. Never write fake example numbers.",
+    "Suggestions may only tell the user what kind of real information to add (for example: add a measurable result if it is true).",
+    "Ignore name, gender, age, nationality and photo. Judge only the content.",
+    `Write summary, points, issues and suggestions in ${lang}. Keep evidence in the original language.`,
+    "Give 3 to 5 strengths and 3 to 6 improvements, most important first.",
+  ].join("\n");
 
-  const out = res.output;
+  const prompt = `Analyze this resume and return the full analysis.\n\nRESUME:\n${text}`;
+
+  let tokens = 0;
+  let out: ResumeAnalysis | null = null;
+
+  // Small models sometimes return an empty object. Try up to 2 times.
+  for (let attempt = 0; attempt < 2 && !out; attempt++) {
+    const res = await generateText({
+      model: model(),
+      system,
+      prompt,
+      output: Output.object({ schema: ResumeAnalysis }),
+      maxOutputTokens: 6000,
+    });
+
+    tokens += res.totalUsage?.totalTokens ?? 0;
+
+    const candidate = res.output as Partial<ResumeAnalysis> | undefined;
+    const isEmpty =
+      !candidate?.summary &&
+      !(candidate?.strengths?.length ?? 0) &&
+      !(candidate?.improvements?.length ?? 0);
+
+    if (!isEmpty) out = candidate as ResumeAnalysis;
+  }
+
+  // Do not pretend success when the model gave nothing useful.
+  if (!out) throw new Error("ANALYZER_EMPTY_OUTPUT");
+
   const haystack = norm(text);
   const found = (quote: string) =>
     quote.trim() !== "" && haystack.includes(norm(quote));
@@ -61,6 +84,6 @@ export async function runResumeAnalyzer(a: {
     strengths,
     improvements,
     stats,
-    tokens: res.totalUsage?.totalTokens ?? 0,
+    tokens,
   };
 }
