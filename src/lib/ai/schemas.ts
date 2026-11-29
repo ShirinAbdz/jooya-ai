@@ -68,3 +68,17 @@ export const ResumeScore = z.object({
   summary: z.string(),
   concerns: z.array(z.string()),
 });
+
+
+export const ResumeAnalysis = z.object({
+  summary: z.string(),
+  strengths: z.array(z.object({ point: z.string(), evidence: z.string() })),
+  improvements: z.array(
+    z.object({
+      area: z.enum(["summary", "skills", "experience", "education", "format"]),
+      issue: z.string(),
+      suggestion: z.string(),
+      evidence: z.string(),
+    }),
+  ),
+});
