@@ -44,7 +44,7 @@ export default function JobCard({ job, locale }: Props) {
   const isExternal = job.source_type === "external";
   const workplaceLabels: Record<string, string> = {
     remote: isFa ? "دورکاری" : "Remote",
-    hybrid: isFa ? "ترکیبی" : "Hybrid",
+    hybrid: isFa ? "هیبرید" : "Hybrid",
     onsite: isFa ? "حضوری" : "On-site",
   };
 

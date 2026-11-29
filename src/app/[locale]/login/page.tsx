@@ -1,5 +1,6 @@
 import { connection } from "next/server";
 import { redirect } from "next/navigation";
+import { getTranslations } from "next-intl/server";
 
 import { AuthShell } from "@/components/auth/AuthShell";
 import { LoginForm } from "@/components/auth/LoginForm";
@@ -16,6 +17,7 @@ export default async function LoginPage({ params }: LoginPageProps) {
   await connection();
 
   const { locale } = await params;
+  const t = await getTranslations("Auth");
   const supabase = await createClient();
 
   const {
@@ -40,13 +42,13 @@ export default async function LoginPage({ params }: LoginPageProps) {
 
   return (
     <AuthShell
-      title="به جویا خوش آمدید"
-      subtitle="برای ادامه وارد حساب کاربری‌ات شو."
+      title={t("loginTitle")}
+      subtitle={t("loginSubtitle")}
       footer={
         <>
-          هنوز حساب نداری؟{" "}
+          {t("noAccount")}{" "}
           <Link href="/signup" className="font-medium text-primary">
-            ثبت‌نام کن
+            {t("signupLink")}
           </Link>
         </>
       }

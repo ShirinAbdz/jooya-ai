@@ -154,7 +154,7 @@ export default async function SavedJobsPage({ params }: Props) {
                         : "Remote"
                       : job.workplace_type === "hybrid"
                         ? isFa
-                          ? "ترکیبی"
+                          ? "هیبرید"
                           : "Hybrid"
                         : isFa
                           ? "حضوری"

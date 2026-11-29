@@ -76,5 +76,32 @@
     "transparentDescription": "Make important decisions using real and reviewable information.",
     "connectedTitle": "Connected Platform",
     "connectedDescription": "Bring job seekers and employers together in one platform."
+  },
+  "Auth": {
+    "fullName": "Full name",
+    "email": "Email",
+    "password": "Password",
+    "accountType": "Account type",
+    "seeker": "Job seeker",
+    "employer": "Employer",
+    "login": "Log in",
+    "loggingIn": "Logging in...",
+    "signup": "Create account",
+    "signingUp": "Creating account...",
+    "invalidEmail": "Enter a valid email.",
+    "enterPassword": "Enter your password.",
+    "nameMin": "Enter at least 2 characters.",
+    "passwordMin": "Password must be at least 8 characters.",
+    "signupCheckEmail": "Account created. Check your email to confirm your account.",
+    "loginFailed": "Incorrect email or password.",
+    "signupFailed": "Could not sign up. Please try again.",
+    "loginTitle": "Welcome to Jooya",
+    "loginSubtitle": "Log in to your account to continue.",
+    "noAccount": "Don't have an account yet?",
+    "signupLink": "Sign up",
+    "signupTitle": "Sign up for Jooya",
+    "signupSubtitle": "Create your account in less than a minute.",
+    "haveAccount": "Already have an account?",
+    "loginLink": "Log in"
   }
 }

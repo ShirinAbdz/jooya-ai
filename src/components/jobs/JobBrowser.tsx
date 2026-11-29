@@ -49,7 +49,7 @@ export default function JobBrowser({ jobs, locale }: Props) {
   const workplaceOptions = [
     { value: "all", label: isFa ? "همه" : "All" },
     { value: "remote", label: isFa ? "دورکاری" : "Remote" },
-    { value: "hybrid", label: isFa ? "ترکیبی" : "Hybrid" },
+    { value: "hybrid", label: isFa ? "هیبرید" : "Hybrid" },
     { value: "onsite", label: isFa ? "حضوری" : "On-site" },
   ];
 

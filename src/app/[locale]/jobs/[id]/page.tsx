@@ -27,7 +27,7 @@ const labels = {
     skills: "مهارت‌ها",
     website: "وب‌سایت شرکت",
     remote: "دورکاری",
-    hybrid: "ترکیبی",
+    hybrid: "هیبرید",
     onsite: "حضوری",
     full_time: "تمام‌وقت",
     part_time: "پاره‌وقت",

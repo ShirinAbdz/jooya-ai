@@ -13,7 +13,7 @@ type Props = {
 
 export default async function EditJobPage({ params }: Props) {
   const { locale, id } = await params;
-// await connection();
+  // await connection();
   await requireDashboardRole(locale, "employer");
 
   const supabase = await createClient();

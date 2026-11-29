@@ -9,7 +9,7 @@ type Props = {
 
 const workplaceLabels = {
   remote: { fa: "دورکاری", en: "Remote" },
-  hybrid: { fa: "ترکیبی", en: "Hybrid" },
+  hybrid: { fa: "هیبرید", en: "Hybrid" },
   onsite: { fa: "حضوری", en: "On-site" },
 };
 

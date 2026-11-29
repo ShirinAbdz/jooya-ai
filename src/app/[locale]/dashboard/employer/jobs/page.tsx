@@ -18,7 +18,7 @@ type Props = {
 export default async function EmployerJobsPage({ params }: Props) {
   const { locale } = await params;
   const isFa = locale === "fa";
-await connection();
+  await connection();
   await requireDashboardRole(locale, "employer");
 
   const supabase = await createClient();
@@ -45,7 +45,7 @@ await connection();
 
   const workplaceLabels: Record<string, string> = {
     remote: isFa ? "دورکاری" : "Remote",
-    hybrid: isFa ? "ترکیبی" : "Hybrid",
+    hybrid: isFa ? "هیبرید" : "Hybrid",
     onsite: isFa ? "حضوری" : "On-site",
   };
 

@@ -3,24 +3,23 @@
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
+import { useLocale, useTranslations } from "next-intl";
 import { useRouter } from "@/i18n/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { signupSchema, type SignupInput } from "@/lib/validations/auth";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { useLocale } from "next-intl";
-import { BriefcaseBusiness, UserRound } from "lucide-react";
 
 export function SignupForm() {
+  const t = useTranslations("Auth");
   const router = useRouter();
+  const locale = useLocale();
   const [message, setMessage] = useState("");
   const [isLoading, setIsLoading] = useState(false);
-  const locale = useLocale();
 
   const {
     register,
-    watch,
     handleSubmit,
     formState: { errors },
   } = useForm<SignupInput>({
@@ -32,8 +31,6 @@ export function SignupForm() {
       role: "seeker",
     },
   });
-
-  const role = watch("role");
 
   async function onSubmit(values: SignupInput) {
     setIsLoading(true);
@@ -66,11 +63,9 @@ export function SignupForm() {
         return;
       }
 
-      setMessage("حساب ساخته شد. ایمیلت رو برای تأیید حساب بررسی کن.");
-    } catch (error) {
-      setMessage(
-        error instanceof Error ? error.message : "ثبت‌نام با خطا مواجه شد.",
-      );
+      setMessage(t("signupCheckEmail"));
+    } catch {
+      setMessage(t("signupFailed"));
     } finally {
       setIsLoading(false);
     }
@@ -79,63 +74,40 @@ export function SignupForm() {
   return (
     <form onSubmit={handleSubmit(onSubmit)} className="space-y-5">
       <div className="space-y-2">
-        <Label htmlFor="fullName">نام و نام خانوادگی</Label>
-        <Input className="h-10 rounded-xl" id="fullName" {...register("fullName")} />
+        <Label htmlFor="fullName">{t("fullName")}</Label>
+        <Input id="fullName" {...register("fullName")} />
         {errors.fullName && (
-          <p className="text-sm text-destructive">حداقل ۲ کاراکتر وارد کن.</p>
+          <p className="text-sm text-destructive">{t("nameMin")}</p>
         )}
       </div>
 
       <div className="space-y-2">
-        <Label htmlFor="email">ایمیل</Label>
-        <Input className="h-10 rounded-xl" id="email" type="email" {...register("email")} />
+        <Label htmlFor="email">{t("email")}</Label>
+        <Input id="email" type="email" {...register("email")} />
         {errors.email && (
-          <p className="text-sm text-destructive">ایمیل معتبر وارد کن.</p>
+          <p className="text-sm text-destructive">{t("invalidEmail")}</p>
         )}
       </div>
 
       <div className="space-y-2">
-        <Label htmlFor="password">رمز عبور</Label>
-        <Input className="h-10 rounded-xl" id="password" type="password" {...register("password")} />
+        <Label htmlFor="password">{t("password")}</Label>
+        <Input id="password" type="password" {...register("password")} />
         {errors.password && (
-          <p className="text-sm text-destructive">
-            رمز عبور باید حداقل ۸ کاراکتر باشد.
-          </p>
+          <p className="text-sm text-destructive">{t("passwordMin")}</p>
         )}
       </div>
 
-      <fieldset className="space-y-2">
-        <legend className="text-sm font-medium">نوع حساب</legend>
-        <div className="grid grid-cols-2 gap-3">
-          {(
-            [
-              { value: "employer", label: "کارفرما", hint: "جستجوی نیرو", icon: BriefcaseBusiness },
-              { value: "seeker", label: "جویاکار", hint: "جستجوی شغل", icon: UserRound },
-            ] as const
-          ).map(({ value, label, hint, icon: Icon }) => (
-            <label
-              key={value}
-              className={`flex cursor-pointer flex-col items-center gap-2 rounded-2xl border p-4 text-center transition-colors ${
-                role === value
-                  ? "border-primary bg-primary/5 ring-2 ring-primary/30"
-                  : "hover:bg-accent"
-              }`}
-            >
-              <input
-                type="radio"
-                value={value}
-                className="sr-only"
-                {...register("role")}
-              />
-              <span className="flex size-11 items-center justify-center rounded-xl bg-primary/10 text-primary">
-                <Icon className="size-5" />
-              </span>
-              <span className="font-semibold">{label}</span>
-              <span className="text-xs text-muted-foreground">{hint}</span>
-            </label>
-          ))}
-        </div>
-      </fieldset>
+      <div className="space-y-2">
+        <Label htmlFor="role">{t("accountType")}</Label>
+        <select
+          id="role"
+          {...register("role")}
+          className="h-10 w-full rounded-lg border border-input bg-background px-3 text-sm"
+        >
+          <option value="seeker">{t("seeker")}</option>
+          <option value="employer">{t("employer")}</option>
+        </select>
+      </div>
 
       {message && (
         <p role="status" className="text-sm text-muted-foreground">
@@ -143,8 +115,8 @@ export function SignupForm() {
         </p>
       )}
 
-      <Button type="submit" className="h-10 w-full rounded-full" disabled={isLoading}>
-        {isLoading ? "در حال ثبت‌نام..." : "ایجاد حساب"}
+      <Button type="submit" className="w-full" disabled={isLoading}>
+        {isLoading ? t("signingUp") : t("signup")}
       </Button>
     </form>
   );

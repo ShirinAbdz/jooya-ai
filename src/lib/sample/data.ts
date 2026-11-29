@@ -52,7 +52,7 @@ export const sampleJobs: {
     title: { fa: "UI/UX Designer", en: "UI/UX Designer" },
     company: "FardanTech",
     city: { fa: "تهران", en: "Tehran" },
-    type: { fa: "ترکیبی", en: "Hybrid" },
+    type: { fa: "هیبرید", en: "Hybrid" },
     letter: "F",
     match: 79,
     status: "shortlisted",
