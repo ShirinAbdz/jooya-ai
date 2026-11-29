@@ -20,7 +20,8 @@ export async function runResumeAnalyzer(a: {
     "You MUST fill every field. Never return an empty object.",
     "Strengths: for each, 'evidence' must be a SHORT quote copied EXACTLY from the resume text.",
     "Improvements: say what is weak or missing and HOW to improve it. 'evidence' is an exact quote of the weak text, or an empty string when something is missing.",
-    "Never invent skills, employers, dates, numbers or achievements. Never write fake example numbers.",
+    "Never invent skills, employers, dates, numbers or achievements. Never write example numbers or percentages in suggestions.",
+    "Each strength 'point' must be directly supported by its quote. Do not claim anything the quote does not say.",
     "Suggestions may only tell the user what kind of real information to add (for example: add a measurable result if it is true).",
     "Ignore name, gender, age, nationality and photo. Judge only the content.",
     `Write summary, points, issues and suggestions in ${lang}. Keep evidence in the original language.`,
@@ -67,11 +68,30 @@ export async function runResumeAnalyzer(a: {
     .filter((item) => found(item.evidence))
     .slice(0, 5);
 
-  // For improvements, blank out a quote that is not really in the resume.
-  const improvements = (out.improvements ?? []).slice(0, 6).map((item) => ({
-    ...item,
-    evidence: found(item.evidence) ? item.evidence : "",
-  }));
+  // Helpers to catch made-up example numbers (the model must never invent numbers).
+  const toLatinDigits = (value: string) =>
+    value.replace(/[۰-۹]/g, (d) => String(d.charCodeAt(0) - 0x06f0));
+  const resumeNumbers = new Set(toLatinDigits(text).match(/\d+/g) ?? []);
+  // Remove "(for example 20% ...)" style examples that contain numbers.
+  const stripExampleNumbers = (value: string) =>
+    value.replace(/\s*[(（][^)）]*[\d۰-۹][^)）]*[)）]/g, "");
+
+  const improvements = (out.improvements ?? [])
+    // The model cannot see graduation years, so education feedback is unreliable.
+    .filter((item) => item.area !== "education")
+    .map((item) => ({
+      ...item,
+      suggestion: stripExampleNumbers(item.suggestion),
+      // Blank out a quote that is not really in the resume.
+      evidence: found(item.evidence) ? item.evidence : "",
+    }))
+    // Drop any suggestion that still contains a number not found in the resume.
+    .filter((item) =>
+      (toLatinDigits(item.suggestion).match(/\d+/g) ?? []).every((n) =>
+        resumeNumbers.has(n),
+      ),
+    )
+    .slice(0, 6);
 
   // Plain facts counted in code, not by the model.
   const bullets = a.resume.experience.flatMap((job) => job.bullets);
