@@ -179,5 +179,29 @@
       "RESUME_INVALID": "This resume's data is not valid. Upload it again.",
       "INVALID_REQUEST": "The request was not valid."
     }
+  },
+  "SeekerDashboard": {
+    "title": "Job Seeker Dashboard",
+    "subtitle": "Track your resumes and job search activity.",
+    "loadFailed": "Could not load dashboard data. Please try again.",
+    "stats": {
+      "resumes": "My Resumes",
+      "applications": "Job Applications",
+      "saved": "Saved Jobs",
+      "completion": "Profile Completion"
+    },
+    "savedJobs": {
+      "title": "Saved Jobs",
+      "description": "View the jobs you saved for later."
+    },
+    "agents": {
+      "title": "AI Agents",
+      "description": "Find jobs that match you with the help of AI."
+    },
+    "getStarted": {
+      "title": "Get Started with Jooya",
+      "description": "Upload your resume so Jooya's AI agents can find suitable job opportunities for you.",
+      "cta": "Upload resume"
+    }
   }
 }
