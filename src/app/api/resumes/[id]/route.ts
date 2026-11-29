@@ -29,9 +29,10 @@ export async function DELETE(_request: Request, { params }: Context) {
     .eq("id", id)
     .maybeSingle();
 
-  if (readError) return json("RESUME_DELETE_FAILED", 500);
-  if (readError)
+  if (readError) {
     console.error("Resume read failed:", readError.code, readError.message);
+    return json("RESUME_DELETE_FAILED", 500);
+  }
   if (!row) return json("NOT_FOUND", 404);
 
   // Delete the file first; if the row delete fails we can still retry later.
