@@ -144,5 +144,40 @@
       "UNSUPPORTED_LANGUAGE": "Only English resumes are supported for now.",
       "PARSE_FAILED": "The file was saved but the analysis failed. Delete it and upload again."
     }
+  },
+  "AgentsPage": {
+    "title": "AI Agents",
+    "subtitle": "Jooya's AI agents work only with your real information and never add anything on their own.",
+    "matcher": {
+      "title": "Job Matcher",
+      "description": "Finds the best matching jobs on Jooya based on your skills.",
+      "resumeLabel": "Resume (optional)",
+      "noResume": "Use my profile only",
+      "noResumesHint": "You have no analyzed resume yet.",
+      "uploadLink": "Upload a resume",
+      "preferencesLabel": "Preferences (optional)",
+      "preferencesPlaceholder": "e.g. remote, a specific city, startup projects...",
+      "run": "Find matching jobs",
+      "running": "Searching...",
+      "completeProfile": "Complete your profile first"
+    },
+    "results": {
+      "title": "Recommended jobs",
+      "score": "Skill match",
+      "missingSkills": "Skills this job asks for that are not in your profile:",
+      "viewJob": "View job",
+      "emptyTitle": "No matching jobs found.",
+      "emptyHint": "Add more skills to your profile or pick a resume, then try again."
+    },
+    "errors": {
+      "generic": "Something went wrong. Please try again.",
+      "UNAUTHENTICATED": "Please log in again.",
+      "FORBIDDEN": "This agent is for job seekers only.",
+      "SEEKER_PROFILE_NOT_FOUND": "Complete your profile first.",
+      "RATE_LIMIT_EXCEEDED": "Too many requests. Wait a minute and try again.",
+      "RESUME_NOT_FOUND": "This resume was not found or is not analyzed yet.",
+      "RESUME_INVALID": "This resume's data is not valid. Upload it again.",
+      "INVALID_REQUEST": "The request was not valid."
+    }
   }
 }
