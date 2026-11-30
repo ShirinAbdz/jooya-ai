@@ -1,9 +1,9 @@
 import { notFound } from "next/navigation";
-
+// import { connection } from "next/server";
 import { requireDashboardRole } from "@/lib/auth/require-dashboard-role";
 import { createClient } from "@/lib/supabase/server";
 import JobForm from "@/components/dashboard/jobs/JobForm";
-
+export const instant = false;
 type Props = {
   params: Promise<{
     locale: string;
@@ -13,7 +13,7 @@ type Props = {
 
 export default async function EditJobPage({ params }: Props) {
   const { locale, id } = await params;
-
+  // await connection();
   await requireDashboardRole(locale, "employer");
 
   const supabase = await createClient();

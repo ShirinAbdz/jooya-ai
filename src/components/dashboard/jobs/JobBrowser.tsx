@@ -65,7 +65,7 @@ export default function JobBrowser({ jobs, locale }: Props) {
             {isFa ? "همه محل‌های کار" : "All workplaces"}
           </option>
           <option value="remote">{isFa ? "دورکاری" : "Remote"}</option>
-          <option value="hybrid">{isFa ? "ترکیبی" : "Hybrid"}</option>
+          <option value="hybrid">{isFa ? "هیبرید" : "Hybrid"}</option>
           <option value="onsite">{isFa ? "حضوری" : "On-site"}</option>
         </select>
 

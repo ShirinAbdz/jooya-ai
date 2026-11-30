@@ -76,5 +76,194 @@
     "transparentDescription": "Make important decisions using real and reviewable information.",
     "connectedTitle": "Connected Platform",
     "connectedDescription": "Bring job seekers and employers together in one platform."
+  },
+  "Auth": {
+    "fullName": "Full name",
+    "email": "Email",
+    "password": "Password",
+    "accountType": "Account type",
+    "seeker": "Job seeker",
+    "employer": "Employer",
+    "login": "Log in",
+    "loggingIn": "Logging in...",
+    "signup": "Create account",
+    "signingUp": "Creating account...",
+    "invalidEmail": "Enter a valid email.",
+    "enterPassword": "Enter your password.",
+    "nameMin": "Enter at least 2 characters.",
+    "passwordMin": "Password must be at least 8 characters.",
+    "signupCheckEmail": "Account created. Check your email to confirm your account.",
+    "loginFailed": "Incorrect email or password.",
+    "signupFailed": "Could not sign up. Please try again.",
+    "loginTitle": "Welcome to Jooya",
+    "loginSubtitle": "Log in to your account to continue.",
+    "noAccount": "Don't have an account yet?",
+    "signupLink": "Sign up",
+    "signupTitle": "Sign up for Jooya",
+    "signupSubtitle": "Create your account in less than a minute.",
+    "haveAccount": "Already have an account?",
+    "loginLink": "Log in"
+  },
+
+  "Resumes": {
+    "title": "My Resumes",
+    "subtitle": "Upload your resume so Jooya's AI agents can read it and help you.",
+    "upload": "Upload resume",
+    "uploading": "Uploading and analyzing...",
+    "uploadHint": "English PDF only, max 2 MB, up to 5 resumes.",
+    "uploaded": "Resume uploaded and analyzed.",
+    "empty": "You haven't uploaded a resume yet.",
+    "emptyHint": "Upload your first resume.",
+    "view": "View result",
+    "hide": "Hide",
+    "delete": "Delete",
+    "confirmDelete": "This resume will be deleted permanently. Are you sure?",
+    "deleted": "Resume deleted.",
+    "loadFailed": "Could not load your resumes. Please try again.",
+    "kb": "KB",
+    "status": {
+      "uploaded": "Uploaded",
+      "parsed": "Analyzed",
+      "failed": "Failed"
+    },
+    "sections": {
+      "summary": "Summary",
+      "skills": "Skills",
+      "experience": "Experience",
+      "education": "Education"
+    },
+    "errors": {
+      "generic": "Something went wrong. Please try again.",
+      "UNAUTHENTICATED": "Please log in again.",
+      "FORBIDDEN": "Only job seekers can upload resumes.",
+      "INVALID_FILE": "Only PDF files are accepted.",
+      "FILE_TOO_LARGE": "The file must be 2 MB or smaller.",
+      "RESUME_LIMIT": "You reached the limit of 5 resumes. Delete one first.",
+      "RATE_LIMIT_EXCEEDED": "Too many attempts. Try again in a few minutes.",
+      "UNREADABLE_PDF": "Could not read text from this PDF. Upload a PDF with selectable text (not a scan).",
+      "UNSUPPORTED_LANGUAGE": "Only English resumes are supported for now.",
+      "PARSE_FAILED": "The file was saved but the analysis failed. Delete it and upload again."
+    }
+  },
+  "AgentsPage": {
+    "title": "AI Agents",
+    "subtitle": "Jooya's AI agents work only with your real information and never add anything on their own.",
+    "matcher": {
+      "title": "Job Matcher",
+      "description": "Finds the best matching jobs on Jooya based on your skills.",
+      "resumeLabel": "Resume (optional)",
+      "noResume": "Use my profile only",
+      "noResumesHint": "You have no analyzed resume yet.",
+      "uploadLink": "Upload a resume",
+      "preferencesLabel": "Preferences (optional)",
+      "preferencesPlaceholder": "e.g. remote, a specific city, startup projects...",
+      "run": "Find matching jobs",
+      "running": "Searching...",
+      "completeProfile": "Complete your profile first"
+    },
+    "results": {
+      "title": "Recommended jobs",
+      "score": "Skill match",
+      "missingSkills": "Skills this job asks for that are not in your profile:",
+      "viewJob": "View job",
+      "emptyTitle": "No matching jobs found.",
+      "emptyHint": "Add more skills to your profile or pick a resume, then try again."
+    },
+    "errors": {
+      "generic": "Something went wrong. Please try again.",
+      "UNAUTHENTICATED": "Please log in again.",
+      "FORBIDDEN": "This agent is for job seekers only.",
+      "SEEKER_PROFILE_NOT_FOUND": "Complete your profile first.",
+      "RATE_LIMIT_EXCEEDED": "Too many requests. Wait a minute and try again.",
+      "RESUME_NOT_FOUND": "This resume was not found or is not analyzed yet.",
+      "RESUME_INVALID": "This resume's data is not valid. Upload it again.",
+      "INVALID_REQUEST": "The request was not valid.",
+      "RUN_NOT_FOUND": "This run was not found. Please start again.",
+      "RUN_ALREADY_FINISHED": "This run is already finished. Please start again."
+    },
+    "analyzer": {
+      "title": "Resume Analyzer",
+      "description": "Shows your resume's strengths and what you can improve. It never adds anything to your resume.",
+      "resumeLabel": "Resume",
+      "run": "Analyze resume",
+      "running": "Analyzing..."
+    },
+    "analysis": {
+      "summary": "Summary",
+      "facts": "Resume facts",
+      "skillsCount": "{count} skills",
+      "jobsCount": "{count} jobs",
+      "numbersInBullets": "{with} of {total} bullet points include numbers or measurable results",
+      "strengths": "Strengths",
+      "improvements": "Suggestions to improve",
+      "areas": {
+        "summary": "Summary",
+        "skills": "Skills",
+        "experience": "Experience",
+        "education": "Education",
+        "format": "Format"
+      },
+      "note": "This analysis is AI-generated and may contain mistakes. Quotes come directly from your resume. Suggestions are guidance only: add only what is actually true."
+    },
+    "tailor": {
+      "title": "Resume Tailor",
+      "description": "Adapts your resume to a specific job post. It only rewrites what is already in your resume or what you confirm.",
+      "resumeLabel": "Resume",
+      "jobLabel": "Job post",
+      "jobPlaceholder": "Paste the full job post here...",
+      "jobHint": "At least 50 characters. English job posts work best.",
+      "start": "Analyze job post",
+      "analyzing": "Analyzing the job post...",
+      "scoreBefore": "Keyword coverage before tailoring: {score}%",
+      "scoreAfter": "After tailoring: {score}%",
+      "noQuestions": "All the main skills of this job are already in your resume. You can start the rewrite.",
+      "questionsIntro": "These skills are in the job post but not in your resume. Only say \"I know it\" if it is true.",
+      "answers": {
+        "yes": "I know it",
+        "familiar": "Familiar",
+        "no": "I don't"
+      },
+      "detailPlaceholder": "Optional: where and how did you use it?",
+      "finish": "Rewrite resume",
+      "rewriting": "Rewriting and verifying...",
+      "startOver": "Start over",
+      "noChanges": "No change was suggested that fully matches your resume.",
+      "changesTitle": "Suggested changes (tick the ones to apply)",
+      "sections": {
+        "summary": "Summary",
+        "skills": "Skills",
+        "experience": "Experience"
+      },
+      "rejectedTitle": "{count} change(s) rejected",
+      "rejectedHint": "These changes claimed something that is not in your resume or your answers, so we rejected them.",
+      "finalTitle": "Final resume (only ticked changes)",
+      "copy": "Copy resume text",
+      "copied": "Text copied.",
+      "note": "Read the text before sending it. Keep only what is actually true."
+    }
+  },
+  "SeekerDashboard": {
+    "title": "Job Seeker Dashboard",
+    "subtitle": "Track your resumes and job search activity.",
+    "loadFailed": "Could not load dashboard data. Please try again.",
+    "stats": {
+      "resumes": "My Resumes",
+      "applications": "Job Applications",
+      "saved": "Saved Jobs",
+      "completion": "Profile Completion"
+    },
+    "savedJobs": {
+      "title": "Saved Jobs",
+      "description": "View the jobs you saved for later."
+    },
+    "agents": {
+      "title": "AI Agents",
+      "description": "Find jobs that match you with the help of AI."
+    },
+    "getStarted": {
+      "title": "Get Started with Jooya",
+      "description": "Upload your resume so Jooya's AI agents can find suitable job opportunities for you.",
+      "cta": "Upload resume"
+    }
   }
 }

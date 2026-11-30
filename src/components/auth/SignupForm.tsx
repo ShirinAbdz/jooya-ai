@@ -3,19 +3,20 @@
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
+import { useLocale, useTranslations } from "next-intl";
 import { useRouter } from "@/i18n/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { signupSchema, type SignupInput } from "@/lib/validations/auth";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { useLocale } from "next-intl";
 
 export function SignupForm() {
+  const t = useTranslations("Auth");
   const router = useRouter();
+  const locale = useLocale();
   const [message, setMessage] = useState("");
   const [isLoading, setIsLoading] = useState(false);
-  const locale = useLocale();
 
   const {
     register,
@@ -62,11 +63,9 @@ export function SignupForm() {
         return;
       }
 
-      setMessage("حساب ساخته شد. ایمیلت رو برای تأیید حساب بررسی کن.");
-    } catch (error) {
-      setMessage(
-        error instanceof Error ? error.message : "ثبت‌نام با خطا مواجه شد.",
-      );
+      setMessage(t("signupCheckEmail"));
+    } catch {
+      setMessage(t("signupFailed"));
     } finally {
       setIsLoading(false);
     }
@@ -75,40 +74,38 @@ export function SignupForm() {
   return (
     <form onSubmit={handleSubmit(onSubmit)} className="space-y-5">
       <div className="space-y-2">
-        <Label htmlFor="fullName">نام و نام خانوادگی</Label>
+        <Label htmlFor="fullName">{t("fullName")}</Label>
         <Input id="fullName" {...register("fullName")} />
         {errors.fullName && (
-          <p className="text-sm text-destructive">حداقل ۲ کاراکتر وارد کن.</p>
+          <p className="text-sm text-destructive">{t("nameMin")}</p>
         )}
       </div>
 
       <div className="space-y-2">
-        <Label htmlFor="email">ایمیل</Label>
+        <Label htmlFor="email">{t("email")}</Label>
         <Input id="email" type="email" {...register("email")} />
         {errors.email && (
-          <p className="text-sm text-destructive">ایمیل معتبر وارد کن.</p>
+          <p className="text-sm text-destructive">{t("invalidEmail")}</p>
         )}
       </div>
 
       <div className="space-y-2">
-        <Label htmlFor="password">رمز عبور</Label>
+        <Label htmlFor="password">{t("password")}</Label>
         <Input id="password" type="password" {...register("password")} />
         {errors.password && (
-          <p className="text-sm text-destructive">
-            رمز عبور باید حداقل ۸ کاراکتر باشد.
-          </p>
+          <p className="text-sm text-destructive">{t("passwordMin")}</p>
         )}
       </div>
 
       <div className="space-y-2">
-        <Label htmlFor="role">نوع حساب</Label>
+        <Label htmlFor="role">{t("accountType")}</Label>
         <select
           id="role"
           {...register("role")}
           className="h-10 w-full rounded-lg border border-input bg-background px-3 text-sm"
         >
-          <option value="seeker">کارجو</option>
-          <option value="employer">کارفرما</option>
+          <option value="seeker">{t("seeker")}</option>
+          <option value="employer">{t("employer")}</option>
         </select>
       </div>
 
@@ -119,7 +116,7 @@ export function SignupForm() {
       )}
 
       <Button type="submit" className="w-full" disabled={isLoading}>
-        {isLoading ? "در حال ثبت‌نام..." : "ایجاد حساب"}
+        {isLoading ? t("signingUp") : t("signup")}
       </Button>
     </form>
   );

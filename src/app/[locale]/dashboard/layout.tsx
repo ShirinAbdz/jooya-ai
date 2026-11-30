@@ -27,9 +27,9 @@ export default async function DashboardLayout({
     data: { user },
   } = await supabase.auth.getUser();
 
-  if (!user) {
-    redirect(`/${locale}/login`);
-  }
+
+
+  if (!user) redirect(`/${locale}/login`);
 
   return <DashboardShell>{children}</DashboardShell>;
 }

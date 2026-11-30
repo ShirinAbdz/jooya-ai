@@ -1,12 +1,11 @@
 import Link from "next/link";
-// import { connection } from "next/server";
+import { connection } from "next/server";
 import { Bookmark, BriefcaseBusiness, MapPin } from "lucide-react";
 
 import { createClient } from "@/lib/supabase/server";
 import { requireDashboardRole } from "@/lib/auth/require-dashboard-role";
 import type { PublicJob } from "@/components/jobs/types";
 export const instant = false;
-
 
 type Props = {
   params: Promise<{ locale: string }>;
@@ -15,7 +14,7 @@ type Props = {
 export default async function SavedJobsPage({ params }: Props) {
   const { locale } = await params;
 
-  //   await connection();
+  await connection();
   await requireDashboardRole(locale, "seeker");
 
   const isFa = locale === "fa";
@@ -122,6 +121,15 @@ export default async function SavedJobsPage({ params }: Props) {
                     {job.company_name ??
                       (isFa ? "شرکت نامشخص" : "Unknown company")}
                   </p>
+                  <span className="mt-2 inline-flex rounded-full bg-muted px-2.5 py-1 text-xs text-muted-foreground">
+                    {job.source_type === "external"
+                      ? isFa
+                        ? `منبع: ${job.source_name || "سایت کاریابی"}`
+                        : `Source: ${job.source_name || "Job board"}`
+                      : isFa
+                        ? "ثبت‌شده در جویا"
+                        : "Posted on Jooya"}
+                  </span>
                 </div>
 
                 <BriefcaseBusiness
@@ -146,7 +154,7 @@ export default async function SavedJobsPage({ params }: Props) {
                         : "Remote"
                       : job.workplace_type === "hybrid"
                         ? isFa
-                          ? "ترکیبی"
+                          ? "هیبرید"
                           : "Hybrid"
                         : isFa
                           ? "حضوری"

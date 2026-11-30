@@ -1,9 +1,9 @@
-
 "use client";
 
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
+import { useTranslations } from "next-intl";
 import { useRouter } from "@/i18n/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { loginSchema, type LoginInput } from "@/lib/validations/auth";
@@ -12,6 +12,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 
 export function LoginForm() {
+  const t = useTranslations("Auth");
   const router = useRouter();
   const [message, setMessage] = useState("");
   const [isLoading, setIsLoading] = useState(false);
@@ -35,11 +36,10 @@ export function LoginForm() {
     try {
       const supabase = createClient();
 
-      const { data, error } =
-        await supabase.auth.signInWithPassword({
-          email: values.email,
-          password: values.password,
-        });
+      const { data, error } = await supabase.auth.signInWithPassword({
+        email: values.email,
+        password: values.password,
+      });
 
       if (error) throw error;
 
@@ -57,12 +57,9 @@ export function LoginForm() {
           : "/dashboard/seeker",
       );
       router.refresh();
-    } catch (error) {
-      setMessage(
-        error instanceof Error
-          ? error.message
-          : "ورود با خطا مواجه شد.",
-      );
+    } catch {
+      // Show our own translated message instead of the raw (English) server error.
+      setMessage(t("loginFailed"));
     } finally {
       setIsLoading(false);
     }
@@ -71,26 +68,18 @@ export function LoginForm() {
   return (
     <form onSubmit={handleSubmit(onSubmit)} className="space-y-5">
       <div className="space-y-2">
-        <Label htmlFor="email">ایمیل</Label>
+        <Label htmlFor="email">{t("email")}</Label>
         <Input id="email" type="email" {...register("email")} />
         {errors.email && (
-          <p className="text-sm text-destructive">
-            ایمیل معتبر وارد کن.
-          </p>
+          <p className="text-sm text-destructive">{t("invalidEmail")}</p>
         )}
       </div>
 
       <div className="space-y-2">
-        <Label htmlFor="password">رمز عبور</Label>
-        <Input
-          id="password"
-          type="password"
-          {...register("password")}
-        />
+        <Label htmlFor="password">{t("password")}</Label>
+        <Input id="password" type="password" {...register("password")} />
         {errors.password && (
-          <p className="text-sm text-destructive">
-            رمز عبور رو وارد کن.
-          </p>
+          <p className="text-sm text-destructive">{t("enterPassword")}</p>
         )}
       </div>
 
@@ -101,7 +90,7 @@ export function LoginForm() {
       )}
 
       <Button type="submit" className="w-full" disabled={isLoading}>
-        {isLoading ? "در حال ورود..." : "ورود به حساب"}
+        {isLoading ? t("loggingIn") : t("login")}
       </Button>
     </form>
   );

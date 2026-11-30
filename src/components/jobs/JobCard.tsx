@@ -9,7 +9,7 @@ type Props = {
 
 const workplaceLabels = {
   remote: { fa: "دورکاری", en: "Remote" },
-  hybrid: { fa: "ترکیبی", en: "Hybrid" },
+  hybrid: { fa: "هیبرید", en: "Hybrid" },
   onsite: { fa: "حضوری", en: "On-site" },
 };
 
@@ -30,7 +30,7 @@ const experienceLabels: Record<string, { fa: string; en: string }> = {
 
 export default function JobCard({ job, locale }: Props) {
   const isFa = locale === "fa";
-
+  const isExternal = job.source_type === "external";
   const salary = (() => {
     if (job.salary_min == null && job.salary_max == null) return null;
 
@@ -45,7 +45,7 @@ export default function JobCard({ job, locale }: Props) {
     const amount = min && max ? `${min} - ${max}` : (min ?? max);
 
     const currencyLabel =
-      currency === "IRR" ? (isFa ? "تومان" : "IRR") : currency;
+      currency === "IRR" ? (isFa ? "ریال" : "IRR") : currency;
 
     const periodLabels = {
       hourly: isFa ? "ساعتی" : "hourly",
@@ -81,9 +81,9 @@ export default function JobCard({ job, locale }: Props) {
     : null;
 
   return (
-    <article className="rounded-xl border bg-card p-5 transition-shadow hover:shadow-md">
+    <article className="rounded-2xl border bg-card p-5 shadow-sm shadow-primary/5 transition-shadow hover:shadow-md">
       <div className="flex items-start gap-3">
-        <div className="flex size-12 shrink-0 items-center justify-center overflow-hidden rounded-lg border bg-muted">
+        <div className="flex size-12 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-primary/10">
           {job.logo_url ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img
@@ -108,6 +108,19 @@ export default function JobCard({ job, locale }: Props) {
           <p className="mt-1 text-sm text-muted-foreground">
             {job.company_name}
           </p>
+          <div className="mt-2">
+            {isExternal ? (
+              <span className="inline-flex rounded-full bg-muted px-2.5 py-1 text-xs text-muted-foreground">
+                {isFa
+                  ? `منبع: ${job.source_name || "سایت کاریابی"}`
+                  : `Source: ${job.source_name || "Job board"}`}
+              </span>
+            ) : (
+              <span className="inline-flex rounded-full bg-primary/10 px-2.5 py-1 text-xs text-primary">
+                {isFa ? "ثبت‌شده در جویا" : "Posted on Jooya"}
+              </span>
+            )}
+          </div>
         </div>
       </div>
 
@@ -143,13 +156,13 @@ export default function JobCard({ job, locale }: Props) {
           {job.skills.slice(0, 5).map((skill) => (
             <span
               key={skill}
-              className="rounded-md bg-muted px-2.5 py-1 text-xs"
+              className="rounded-full bg-accent px-3 py-1 text-xs text-accent-foreground"
             >
               {skill}
             </span>
           ))}
           {job.skills.length > 5 && (
-            <span className="rounded-md bg-muted px-2.5 py-1 text-xs">
+            <span className="rounded-full bg-accent px-3 py-1 text-xs text-accent-foreground">
               +{job.skills.length - 5}
             </span>
           )}
@@ -170,9 +183,15 @@ export default function JobCard({ job, locale }: Props) {
       <div className="mt-5 border-t pt-4">
         <Link
           href={`/${locale}/jobs/${job.id}`}
-          className="inline-flex items-center gap-2 rounded-lg bg-primary px-4 py-2.5 text-sm font-medium text-primary-foreground transition-opacity hover:opacity-90"
+          className="inline-flex items-center gap-2 rounded-full bg-primary px-5 py-2.5 text-sm font-medium text-primary-foreground transition-opacity hover:opacity-90"
         >
-          {isFa ? "مشاهده جزئیات و درخواست همکاری" : "View details and apply"}
+          {isExternal
+            ? isFa
+              ? "مشاهده جزئیات آگهی"
+              : "View job details"
+            : isFa
+              ? "مشاهده جزئیات و درخواست همکاری"
+              : "View details and apply"}
         </Link>
       </div>
     </article>

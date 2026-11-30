@@ -1,4 +1,3 @@
-
 import Link from "next/link";
 import {
   BriefcaseBusiness,
@@ -30,8 +29,11 @@ export type PublicJob = {
   logo_url: string | null;
   website_url: string | null;
   company_location: string | null;
+  source_type: "direct" | "external";
+  source_name: string | null;
+  source_job_id: string | null;
+  source_url: string | null;
 };
-
 type Props = {
   job: PublicJob;
   locale: string;
@@ -39,10 +41,10 @@ type Props = {
 
 export default function JobCard({ job, locale }: Props) {
   const isFa = locale === "fa";
-
+  const isExternal = job.source_type === "external";
   const workplaceLabels: Record<string, string> = {
     remote: isFa ? "دورکاری" : "Remote",
-    hybrid: isFa ? "ترکیبی" : "Hybrid",
+    hybrid: isFa ? "هیبرید" : "Hybrid",
     onsite: isFa ? "حضوری" : "On-site",
   };
 
@@ -74,12 +76,19 @@ export default function JobCard({ job, locale }: Props) {
             </div>
 
             <div className="min-w-0">
-              <h2 className="truncate font-semibold">
-                {job.title}
-              </h2>
+              <h2 className="truncate font-semibold">{job.title}</h2>
               <p className="text-sm text-muted-foreground">
                 {job.company_name || (isFa ? "شرکت ثبت‌نشده" : "Company")}
               </p>
+              <span className="inline-flex rounded-full bg-muted px-2.5 py-1 text-xs text-muted-foreground">
+                {isExternal
+                  ? isFa
+                    ? `منبع: ${job.source_name || "سایت کاریابی"}`
+                    : `Source: ${job.source_name || "Job board"}`
+                  : isFa
+                    ? "ثبت‌شده در جویا"
+                    : "Posted on Jooya"}
+              </span>
             </div>
           </div>
 
@@ -111,9 +120,7 @@ export default function JobCard({ job, locale }: Props) {
 
             <span className="inline-flex items-center gap-1.5">
               <CalendarDays className="size-3.5" />
-              {new Date(date).toLocaleDateString(
-                isFa ? "fa-IR" : "en-US",
-              )}
+              {new Date(date).toLocaleDateString(isFa ? "fa-IR" : "en-US")}
             </span>
           </div>
 

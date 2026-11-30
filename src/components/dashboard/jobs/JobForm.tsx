@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useState } from "react";
@@ -8,10 +7,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { toast } from "sonner";
 
 import { createClient } from "@/lib/supabase/client";
-import {
-  jobSchema,
-  type JobFormInput,
-} from "@/lib/validations/job";
+import { jobSchema, type JobFormInput } from "@/lib/validations/job";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -158,8 +154,7 @@ export default function JobForm({ locale, initialData }: Props) {
         salary_currency: values.salaryCurrency || null,
         salary_period: values.salaryPeriod || null,
         status,
-        published_at:
-          status === "published" ? new Date().toISOString() : null,
+        published_at: status === "published" ? new Date().toISOString() : null,
         updated_at: new Date().toISOString(),
       };
 
@@ -234,9 +229,7 @@ export default function JobForm({ locale, initialData }: Props) {
         </div>
 
         <div className={fieldClass}>
-          <Label htmlFor="title">
-            {isRTL ? "عنوان شغلی" : "Job Title"} *
-          </Label>
+          <Label htmlFor="title">{isRTL ? "عنوان شغلی" : "Job Title"} *</Label>
           <Input
             id="title"
             {...register("title")}
@@ -352,7 +345,7 @@ export default function JobForm({ locale, initialData }: Props) {
             >
               <option value="">{isRTL ? "انتخاب کنید" : "Select"}</option>
               <option value="remote">{isRTL ? "دورکاری" : "Remote"}</option>
-              <option value="hybrid">{isRTL ? "ترکیبی" : "Hybrid"}</option>
+              <option value="hybrid">{isRTL ? "هیبرید" : "Hybrid"}</option>
               <option value="onsite">{isRTL ? "حضوری" : "On-site"}</option>
             </select>
           </div>

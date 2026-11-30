@@ -7,10 +7,11 @@ import {
   Plus,
   ArrowLeft,
 } from "lucide-react";
-
+import { connection } from "next/server";
 import { requireDashboardRole } from "@/lib/auth/require-dashboard-role";
 import { createClient } from "@/lib/supabase/server";
-
+import { HiringTrend } from "@/components/dashboard/HiringTrend";
+export const instant = false;
 type Props = {
   params: Promise<{ locale: string }>;
 };
@@ -18,7 +19,7 @@ type Props = {
 export default async function EmployerDashboardPage({ params }: Props) {
   const { locale } = await params;
   const isFa = locale === "fa";
-
+  await connection();
   await requireDashboardRole(locale, "employer");
 
   const supabase = await createClient();
@@ -136,7 +137,7 @@ export default async function EmployerDashboardPage({ params }: Props) {
 
         <Link
           href={`/${locale}/dashboard/employer/jobs/new`}
-          className="inline-flex items-center justify-center gap-2 rounded-lg bg-primary px-4 py-2.5 text-sm font-medium text-primary-foreground hover:opacity-90"
+          className="inline-flex items-center justify-center gap-2 rounded-full bg-primary px-5 py-2.5 text-sm font-medium text-primary-foreground shadow-md shadow-primary/30 hover:opacity-90"
         >
           <Plus className="size-4" />
           {isFa ? "ایجاد آگهی جدید" : "Create New Job"}
@@ -148,7 +149,7 @@ export default async function EmployerDashboardPage({ params }: Props) {
           const Icon = stat.icon;
 
           return (
-            <div key={stat.title} className="rounded-xl border bg-card p-6">
+            <div key={stat.title} className="rounded-2xl border bg-card p-6 shadow-sm shadow-primary/5">
               <div className="flex items-center justify-between">
                 <p className="text-sm text-muted-foreground">{stat.title}</p>
 
@@ -162,6 +163,8 @@ export default async function EmployerDashboardPage({ params }: Props) {
           );
         })}
       </div>
+
+      <HiringTrend isFa={isFa} />
 
       <section className="space-y-4">
         <div className="flex items-center justify-between">
@@ -197,7 +200,7 @@ export default async function EmployerDashboardPage({ params }: Props) {
             {jobs.slice(0, 5).map((job) => (
               <div
                 key={job.id}
-                className="flex flex-col gap-3 rounded-xl border bg-card p-4 sm:flex-row sm:items-center sm:justify-between"
+                className="flex flex-col gap-3 rounded-2xl border bg-card p-4 shadow-sm shadow-primary/5 sm:flex-row sm:items-center sm:justify-between"
               >
                 <div>
                   <h3 className="font-medium">{job.title}</h3>
