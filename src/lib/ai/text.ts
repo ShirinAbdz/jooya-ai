@@ -1,8 +1,6 @@
 import type { Change, ParsedResume } from "./schemas";
 
 export const norm = (s: string) => s.toLowerCase().replace(/\s+/g, " ").trim();
-export const hasTerm = (text: string, term: string) =>
-  norm(text).includes(norm(term));
 
 export function resumeToText(r: ParsedResume): string {
   const lines: string[] = [];
@@ -18,15 +16,6 @@ export function resumeToText(r: ParsedResume): string {
   for (const ed of r.education)
     lines.push(`${ed.degree ?? ""} ${ed.school}`.trim());
   return lines.join("\n");
-}
-
-// % of keywords that appear in the text (a simple, explainable ATS-style score)
-export function coverage(text: string, keywords: string[]): number {
-  const list = [...new Set(keywords.map(norm))].filter(Boolean);
-  if (!list.length) return 0;
-  return Math.round(
-    (100 * list.filter((k) => norm(text).includes(k)).length) / list.length,
-  );
 }
 
 // Skill overlap between a resume and a job (deterministic, no LLM)
@@ -66,4 +55,24 @@ export async function mapLimit<T, R>(
     out.push(...(await Promise.all(items.slice(i, i + limit).map(fn))));
   }
   return out;
+}
+
+const escapeRe = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+// Whole-word match: "java" must not match inside "javascript", "r" not inside "react".
+export const hasTerm = (text: string, term: string) => {
+  const t = norm(term);
+  if (!t) return false;
+  return new RegExp(
+    `(^|[^\\p{L}\\p{N}])${escapeRe(t)}($|[^\\p{L}\\p{N}])`,
+    "u",
+  ).test(norm(text));
+};
+
+export function coverage(text: string, keywords: string[]): number {
+  const list = [...new Set(keywords.map(norm))].filter(Boolean);
+  if (!list.length) return 0;
+  return Math.round(
+    (100 * list.filter((k) => hasTerm(text, k)).length) / list.length,
+  );
 }

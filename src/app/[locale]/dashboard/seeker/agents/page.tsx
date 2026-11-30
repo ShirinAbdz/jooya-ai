@@ -5,6 +5,7 @@ import { requireDashboardRole } from "@/lib/auth/require-dashboard-role";
 import { createClient } from "@/lib/supabase/server";
 import { JobMatcherCard } from "@/components/dashboard/JobMatcherCard";
 import { ResumeAnalyzerCard } from "@/components/dashboard/ResumeAnalyzerCard";
+import { ResumeTailorCard } from "@/components/dashboard/ResumeTailorCard";
 
 export const instant = false;
 
@@ -36,6 +37,8 @@ export default async function SeekerAgentsPage({ params }: Props) {
       </div>
 
       <ResumeAnalyzerCard resumes={data ?? []} />
+
+      <ResumeTailorCard resumes={data ?? []} />
 
       <JobMatcherCard resumes={data ?? []} />
     </div>

@@ -177,7 +177,9 @@
       "RATE_LIMIT_EXCEEDED": "Too many requests. Wait a minute and try again.",
       "RESUME_NOT_FOUND": "This resume was not found or is not analyzed yet.",
       "RESUME_INVALID": "This resume's data is not valid. Upload it again.",
-      "INVALID_REQUEST": "The request was not valid."
+      "INVALID_REQUEST": "The request was not valid.",
+      "RUN_NOT_FOUND": "This run was not found. Please start again.",
+      "RUN_ALREADY_FINISHED": "This run is already finished. Please start again."
     },
     "analyzer": {
       "title": "Resume Analyzer",
@@ -202,6 +204,42 @@
         "format": "Format"
       },
       "note": "This analysis is AI-generated and may contain mistakes. Quotes come directly from your resume. Suggestions are guidance only: add only what is actually true."
+    },
+    "tailor": {
+      "title": "Resume Tailor",
+      "description": "Adapts your resume to a specific job post. It only rewrites what is already in your resume or what you confirm.",
+      "resumeLabel": "Resume",
+      "jobLabel": "Job post",
+      "jobPlaceholder": "Paste the full job post here...",
+      "jobHint": "At least 50 characters. English job posts work best.",
+      "start": "Analyze job post",
+      "analyzing": "Analyzing the job post...",
+      "scoreBefore": "Keyword coverage before tailoring: {score}%",
+      "scoreAfter": "After tailoring: {score}%",
+      "noQuestions": "All the main skills of this job are already in your resume. You can start the rewrite.",
+      "questionsIntro": "These skills are in the job post but not in your resume. Only say \"I know it\" if it is true.",
+      "answers": {
+        "yes": "I know it",
+        "familiar": "Familiar",
+        "no": "I don't"
+      },
+      "detailPlaceholder": "Optional: where and how did you use it?",
+      "finish": "Rewrite resume",
+      "rewriting": "Rewriting and verifying...",
+      "startOver": "Start over",
+      "noChanges": "No change was suggested that fully matches your resume.",
+      "changesTitle": "Suggested changes (tick the ones to apply)",
+      "sections": {
+        "summary": "Summary",
+        "skills": "Skills",
+        "experience": "Experience"
+      },
+      "rejectedTitle": "{count} change(s) rejected",
+      "rejectedHint": "These changes claimed something that is not in your resume or your answers, so we rejected them.",
+      "finalTitle": "Final resume (only ticked changes)",
+      "copy": "Copy resume text",
+      "copied": "Text copied.",
+      "note": "Read the text before sending it. Keep only what is actually true."
     }
   },
   "SeekerDashboard": {
