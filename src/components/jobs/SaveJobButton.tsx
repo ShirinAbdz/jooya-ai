@@ -3,7 +3,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { createClient } from "@/lib/supabase/client";
+import { createClient, getSessionUser } from "@/lib/supabase/client";
 
 type Props = {
   jobId: string;
@@ -63,7 +63,7 @@ export default function SaveJobButton({
       const {
         data: { user },
         error: authError,
-      } = await supabase.auth.getUser();
+      } = await getSessionUser(supabase);
 
       if (authError || !user) {
         throw new Error("AUTH_REQUIRED");

@@ -3,7 +3,7 @@ import { connection } from "next/server";
 import { redirect } from "next/navigation";
 
 import { DashboardShell } from "@/components/dashboard/DashboardShell";
-import { createClient } from "@/lib/supabase/server";
+import { getCurrentUser } from "@/lib/auth/current-user";
 
 export const instant = false;
 
@@ -21,13 +21,7 @@ export default async function DashboardLayout({
   await connection();
 
   const { locale } = await params;
-  const supabase = await createClient();
-
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-
-
+  const user = await getCurrentUser();
 
   if (!user) redirect(`/${locale}/login`);
 

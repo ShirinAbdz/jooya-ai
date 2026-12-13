@@ -12,6 +12,7 @@ import {
 
 import { requireDashboardRole } from "@/lib/auth/require-dashboard-role";
 import { createClient } from "@/lib/supabase/server";
+import { getCurrentUser } from "@/lib/auth/current-user";
 
 export const instant = false;
 
@@ -29,9 +30,7 @@ export default async function SeekerDashboardPage({ params }: Props) {
   const isRTL = locale === "fa";
   const supabase = await createClient();
 
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  const user = await getCurrentUser();
 
   if (!user) return null;
 

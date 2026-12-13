@@ -10,6 +10,7 @@ import {
   type ReactNode,
 } from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { useLocale } from "next-intl";
 import { Toaster } from "sonner";
 
 type Theme = "light" | "dark" | "system";
@@ -42,6 +43,7 @@ type ProvidersProps = {
 
 export function Providers({ children }: ProvidersProps) {
   const [queryClient] = useState(() => new QueryClient());
+  const locale = useLocale();
 
   const mounted = useSyncExternalStore(
     subscribe,
@@ -89,7 +91,7 @@ export function Providers({ children }: ProvidersProps) {
       media.addEventListener("change", applyTheme);
       return () => media.removeEventListener("change", applyTheme);
     }
-  }, [theme, mounted]);
+  }, [theme, mounted, locale]);
 
   function setTheme(nextTheme: Theme) {
     localStorage.setItem("jooya-theme", nextTheme);

@@ -4,6 +4,7 @@ import { ArrowLeft, BriefcaseBusiness, MapPin, UserRound } from "lucide-react";
 
 import { requireDashboardRole } from "@/lib/auth/require-dashboard-role";
 import { createClient } from "@/lib/supabase/server";
+import { getCurrentUser } from "@/lib/auth/current-user";
 import ApplicationStatusSelect from "@/components/dashboard/ApplicationStatusSelect";
 
 export const instant = false;
@@ -28,9 +29,7 @@ export default async function JobApplicantsPage({ params }: Props) {
 
   const supabase = await createClient();
 
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  const user = await getCurrentUser();
 
   if (!user) return null;
 

@@ -1,5 +1,5 @@
 import { redirect } from "next/navigation";
-import { createClient } from "@/lib/supabase/server";
+import { getCurrentRole, getCurrentUser } from "@/lib/auth/current-user";
 
 type DashboardRole = "seeker" | "employer";
 
@@ -7,21 +7,13 @@ export async function requireDashboardRole(
   locale: string,
   requiredRole: DashboardRole,
 ) {
-  const supabase = await createClient();
-
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  const user = await getCurrentUser();
 
   if (!user) {
     redirect(`/${locale}/login`);
   }
 
-  const { data: profile, error } = await supabase
-    .from("profiles")
-    .select("role")
-    .eq("id", user.id)
-    .single();
+  const { data: profile, error } = await getCurrentRole(user.id);
 
   if (error || !profile) {
     redirect(`/${locale}/login?error=profile_not_found`);

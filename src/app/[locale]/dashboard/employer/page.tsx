@@ -10,6 +10,7 @@ import {
 import { connection } from "next/server";
 import { requireDashboardRole } from "@/lib/auth/require-dashboard-role";
 import { createClient } from "@/lib/supabase/server";
+import { getCurrentUser } from "@/lib/auth/current-user";
 import { HiringTrend } from "@/components/dashboard/HiringTrend";
 export const instant = false;
 type Props = {
@@ -24,9 +25,7 @@ export default async function EmployerDashboardPage({ params }: Props) {
 
   const supabase = await createClient();
 
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  const user = await getCurrentUser();
 
   if (!user) return null;
 

@@ -3,6 +3,7 @@ import { ClipboardList } from "lucide-react";
 
 import { requireDashboardRole } from "@/lib/auth/require-dashboard-role";
 import { createClient } from "@/lib/supabase/server";
+import { getCurrentUser } from "@/lib/auth/current-user";
 import { PageTitle } from "@/components/shared/Surface";
 import { ApplicationsList, type AppItem } from "@/components/dashboard/ApplicationsList";
 
@@ -17,9 +18,7 @@ export default async function ApplicationsPage({ params }: Props) {
   const isFa = locale === "fa";
 
   const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  const user = await getCurrentUser();
 
   let items: AppItem[] = [];
 

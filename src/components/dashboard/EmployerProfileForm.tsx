@@ -2,7 +2,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { createClient } from "@/lib/supabase/client";
+import { createClient, getSessionUser } from "@/lib/supabase/client";
 import {
   employerProfileSchema,
   type EmployerProfileInput,
@@ -42,7 +42,7 @@ export function EmployerProfileForm({ locale }: Props) {
       const {
         data: { user },
         error: userError,
-      } = await supabase.auth.getUser();
+      } = await getSessionUser(supabase);
 
       if (userError || !user) {
         toast.error(
@@ -117,7 +117,7 @@ export function EmployerProfileForm({ locale }: Props) {
       const {
         data: { user },
         error: userError,
-      } = await supabase.auth.getUser();
+      } = await getSessionUser(supabase);
 
       if (userError || !user) {
         throw new Error("Unauthenticated");

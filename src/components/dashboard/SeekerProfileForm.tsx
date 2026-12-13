@@ -2,7 +2,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { createClient } from "@/lib/supabase/client";
+import { createClient, getSessionUser } from "@/lib/supabase/client";
 import {
   seekerProfileSchema,
   type SeekerProfileInput,
@@ -44,7 +44,7 @@ export function SeekerProfileForm({ locale }: Props) {
       const {
         data: { user },
         error: userError,
-      } = await supabase.auth.getUser();
+      } = await getSessionUser(supabase);
 
       if (userError || !user) {
         toast.error(isRTL ? "نشست کاربری معتبر نیست." : "Invalid session.");
@@ -152,7 +152,7 @@ export function SeekerProfileForm({ locale }: Props) {
       const {
         data: { user },
         error: userError,
-      } = await supabase.auth.getUser();
+      } = await getSessionUser(supabase);
 
       if (userError || !user) {
         throw new Error("Unauthenticated");

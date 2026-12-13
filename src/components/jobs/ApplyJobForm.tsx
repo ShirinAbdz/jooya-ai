@@ -3,7 +3,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { createClient } from "@/lib/supabase/client";
+import { createClient, getSessionUser } from "@/lib/supabase/client";
 
 type Props = {
   jobId: string;
@@ -34,7 +34,7 @@ export default function ApplyJobForm({ jobId, locale }: Props) {
       const {
         data: { user },
         error: authError,
-      } = await supabase.auth.getUser();
+      } = await getSessionUser(supabase);
 
       if (authError || !user) {
         router.push(`/${locale}/login`);

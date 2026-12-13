@@ -22,6 +22,8 @@ import { useRouter } from "@/i18n/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
+import { LangSwitch } from "@/components/layout/LangSwitch";
+import { ThemeToggle } from "@/components/layout/ThemeToggle";
 import {
   Sheet,
   SheetContent,
@@ -320,6 +322,9 @@ export function DashboardShell({ children }: DashboardShellProps) {
           </div>
 
           <div className="flex items-center gap-3">
+            <LangSwitch />
+            <ThemeToggle />
+
             <span className="hidden text-sm text-muted-foreground sm:block">
               {isRTL ? "خوش آمدید" : "Welcome"}
             </span>
@@ -330,7 +335,9 @@ export function DashboardShell({ children }: DashboardShellProps) {
           </div>
         </header>
 
-        <main className="flex-1 p-4 sm:p-6 lg:p-8">{children}</main>
+        <main className="flex-1 p-4 sm:p-6 lg:p-8">
+          <div className="mx-auto w-full max-w-5xl">{children}</div>
+        </main>
       </div>
     </div>
   );

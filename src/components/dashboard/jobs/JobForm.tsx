@@ -6,7 +6,7 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { toast } from "sonner";
 
-import { createClient } from "@/lib/supabase/client";
+import { createClient, getSessionUser } from "@/lib/supabase/client";
 import { jobSchema, type JobFormInput } from "@/lib/validations/job";
 
 import { Button } from "@/components/ui/button";
@@ -114,7 +114,7 @@ export default function JobForm({ locale, initialData }: Props) {
       const {
         data: { user },
         error: authError,
-      } = await supabase.auth.getUser();
+      } = await getSessionUser(supabase);
 
       if (authError || !user) {
         toast.error(

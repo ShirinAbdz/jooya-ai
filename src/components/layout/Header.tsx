@@ -73,28 +73,6 @@ export function Header() {
       Promise.resolve().then(() => loadRole(session.user.id));
     });
 
-    async function initializeAuth() {
-      const {
-        data: { user },
-        error,
-      } = await supabase.auth.getUser();
-
-      if (!active) return;
-
-      if (error || !user) {
-        setAuth({
-          loading: false,
-          isAuthenticated: false,
-          role: null,
-        });
-        return;
-      }
-
-      await loadRole(user.id);
-    }
-
-    void initializeAuth();
-
     return () => {
       active = false;
       subscription.unsubscribe();
