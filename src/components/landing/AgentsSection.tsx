@@ -50,9 +50,9 @@ export async function AgentsSection() {
               {seekerAgents.map(({ key, icon: Icon }) => (
                 <article
                   key={key}
-                  className="rounded-2xl border bg-card p-6 transition-shadow hover:shadow-lg"
+                  className="group hover-lift rounded-2xl border bg-card p-6"
                 >
-                  <Icon className="mb-5 text-primary" size={30} />
+                  <Icon className="mb-5 text-primary transition-transform duration-300 group-hover:-rotate-6 group-hover:scale-110" size={30} />
                   <h4 className="font-semibold">{t(key)}</h4>
                   <p className="mt-3 text-sm leading-7 text-muted-foreground">
                     {t(`${key}Desc`)}
@@ -71,9 +71,9 @@ export async function AgentsSection() {
               {employerAgents.map(({ key, icon: Icon }) => (
                 <article
                   key={key}
-                  className="rounded-2xl border bg-card p-6 transition-shadow hover:shadow-lg"
+                  className="group hover-lift rounded-2xl border bg-card p-6"
                 >
-                  <Icon className="mb-5 text-primary" size={30} />
+                  <Icon className="mb-5 text-primary transition-transform duration-300 group-hover:-rotate-6 group-hover:scale-110" size={30} />
                   <h4 className="font-semibold">{t(key)}</h4>
                   <p className="mt-3 text-sm leading-7 text-muted-foreground">
                     {t(`${key}Desc`)}

@@ -33,9 +33,9 @@ export async function BenefitsSection() {
           {benefits.map(({ key, icon: Icon }) => (
             <article
               key={key}
-              className="rounded-2xl border bg-card p-6"
+              className="group hover-lift rounded-2xl border bg-card p-6"
             >
-              <Icon size={30} className="mb-5 text-primary" />
+              <Icon size={30} className="mb-5 text-primary transition-transform duration-300 group-hover:-rotate-6 group-hover:scale-110" />
               <h3 className="font-bold">{t(`${key}Title`)}</h3>
               <p className="mt-3 text-sm leading-7 text-muted-foreground">
                 {t(`${key}Description`)}

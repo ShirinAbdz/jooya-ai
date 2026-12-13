@@ -12,9 +12,9 @@ export function Brand({
   return (
     <Link
       href={href}
-      className={cn("inline-flex items-center gap-2 font-bold", className)}
+      className={cn("group inline-flex items-center gap-2 font-bold", className)}
     >
-      <span className="flex size-7 items-center justify-center rounded-full bg-primary/15 text-primary">
+      <span className="flex size-7 items-center justify-center rounded-full bg-brand-gradient text-white shadow-md shadow-primary/30 transition-transform duration-300 group-hover:rotate-12 group-hover:scale-110">
         <BadgeCheck className="size-4.5" />
       </span>
       <span className="text-lg tracking-tight">Jooya</span>

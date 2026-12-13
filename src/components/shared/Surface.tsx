@@ -7,7 +7,7 @@ export function Surface({
   return (
     <div
       className={cn(
-        "rounded-2xl border bg-card p-5 shadow-sm shadow-primary/5",
+        "rounded-2xl border bg-card p-5 shadow-sm shadow-primary/5 transition-shadow duration-300 hover:shadow-md hover:shadow-primary/10",
         className,
       )}
       {...props}

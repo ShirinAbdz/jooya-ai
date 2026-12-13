@@ -1,4 +1,4 @@
-import { ShieldCheck } from "lucide-react";
+import Image from "next/image";
 import { PrivacyAccordion } from "@/components/privacy/PrivacyAccordion";
 
 export const instant = false;
@@ -12,11 +12,16 @@ export default async function PrivacyPage({ params }: Props) {
   return (
     <main className="bg-brand-soft flex-1">
       <div className="container mx-auto max-w-2xl px-4 py-14 text-center">
-        <span className="mx-auto mb-6 flex size-24 items-center justify-center rounded-full bg-primary/10 text-primary">
-          <span className="flex size-16 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-lg shadow-primary/30">
-            <ShieldCheck className="size-8" />
-          </span>
-        </span>
+        <div className="relative mx-auto mb-6 size-32">
+          <div className="absolute inset-3 rounded-full bg-brand-gradient opacity-25 blur-2xl" />
+          <Image
+            src="/security.png"
+            alt=""
+            width={128}
+            height={128}
+            className="animate-float-slow relative h-full w-full object-contain drop-shadow-xl"
+          />
+        </div>
         <h1 className="text-3xl font-bold">
           {isFa ? "حریم خصوصی در جویا" : "Privacy at Jooya"}
         </h1>

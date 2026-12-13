@@ -1,11 +1,11 @@
 import { getLocale, getTranslations } from "next-intl/server";
+import Image from "next/image";
 import { Link } from "@/i18n/navigation";
 import {
   Sparkles,
   BriefcaseBusiness,
   Building2,
   ArrowUpLeft,
-  Armchair,
   Building,
   FileText,
   ScanSearch,
@@ -30,7 +30,7 @@ export default async function Home() {
       {/* Hero */}
       <section className="bg-brand-soft relative overflow-hidden">
         <div className="container mx-auto grid items-center gap-10 px-4 py-16 sm:py-24 lg:grid-cols-2">
-          <div className="text-center lg:text-start">
+          <div className="fade-up text-center lg:text-start">
             <h1 className="text-4xl font-bold leading-[1.4] tracking-tight sm:text-5xl">
               {t("title")}
             </h1>
@@ -44,30 +44,45 @@ export default async function Home() {
             <div className="mt-8 flex flex-wrap justify-center gap-3 lg:justify-start">
               <Link
                 href="/signup"
-                className="rounded-full bg-primary px-7 py-3 text-sm font-medium text-primary-foreground shadow-md shadow-primary/30 hover:opacity-90"
+                className="rounded-full bg-brand-gradient px-7 py-3 text-sm font-medium text-white shadow-md shadow-primary/30 transition-all duration-300 hover:-translate-y-0.5 hover:shadow-lg hover:shadow-primary/40"
               >
                 {t("getStarted")}
               </Link>
               <Link
                 href="/jobs"
-                className="rounded-full border bg-card px-7 py-3 text-sm font-medium hover:bg-accent"
+                className="rounded-full border bg-card px-7 py-3 text-sm font-medium transition-all duration-300 hover:-translate-y-0.5 hover:border-primary/40 hover:bg-accent"
               >
                 {t("exploreJobs")}
               </Link>
             </div>
           </div>
 
-          <div className="relative mx-auto flex h-72 w-full max-w-md items-center justify-center sm:h-96">
-            <div className="absolute inset-6 rounded-[3rem] bg-gradient-to-br from-primary/20 via-primary/5 to-transparent" />
-            <div className="relative flex size-56 items-center justify-center rounded-[2.5rem] bg-gradient-to-br from-primary to-primary/70 text-primary-foreground shadow-2xl shadow-primary/30 sm:size-64">
-              <Armchair className="size-28 sm:size-32" strokeWidth={1.4} />
-              <span className="absolute -bottom-4 -start-4 flex size-16 items-center justify-center rounded-2xl bg-card text-primary shadow-lg">
-                <BriefcaseBusiness className="size-8" />
-              </span>
-              <span className="absolute -end-4 -top-4 flex size-14 items-center justify-center rounded-2xl bg-card text-primary shadow-lg">
-                <Sparkles className="size-7" />
-              </span>
-            </div>
+          <div
+            className="fade-up relative mx-auto flex w-full max-w-md items-center justify-center"
+            style={{ animationDelay: "150ms" }}
+          >
+            <div className="absolute inset-10 rounded-full bg-brand-gradient opacity-25 blur-3xl" />
+            <Image
+              src="/hero-chair.png"
+              alt=""
+              width={560}
+              height={570}
+              priority
+              sizes="(min-width: 1024px) 448px, 80vw"
+              className="animate-float relative h-auto w-full max-w-[22rem] drop-shadow-2xl"
+            />
+            <span
+              className="animate-float absolute -bottom-2 start-2 flex size-16 items-center justify-center rounded-2xl bg-card text-primary shadow-lg"
+              style={{ animationDelay: "1.2s" }}
+            >
+              <BriefcaseBusiness className="size-8" />
+            </span>
+            <span
+              className="animate-float absolute end-2 top-4 flex size-14 items-center justify-center rounded-2xl bg-card text-primary shadow-lg"
+              style={{ animationDelay: "0.6s" }}
+            >
+              <Sparkles className="size-7" />
+            </span>
           </div>
         </div>
 
@@ -76,7 +91,7 @@ export default async function Home() {
             {features.map(({ icon: Icon, fa, en }) => (
               <div
                 key={en}
-                className="flex items-center justify-center gap-3 rounded-2xl border bg-card/80 p-5 backdrop-blur"
+                className="hover-lift flex items-center justify-center gap-3 rounded-2xl border bg-card/80 p-5 backdrop-blur"
               >
                 <span className="flex size-11 items-center justify-center rounded-xl bg-primary/10 text-primary">
                   <Icon className="size-5" />
@@ -96,7 +111,7 @@ export default async function Home() {
           </h2>
 
           <div className="mx-auto grid max-w-4xl gap-6 md:grid-cols-2">
-            <div className="rounded-3xl border bg-card p-8 transition-shadow hover:shadow-lg hover:shadow-primary/10">
+            <div className="hover-lift rounded-3xl border bg-card p-8">
               <BriefcaseBusiness size={36} className="mb-6 text-primary" />
 
               <h3 className="text-xl font-bold">{t("seekerTitle")}</h3>
@@ -114,7 +129,7 @@ export default async function Home() {
               </Link>
             </div>
 
-            <div className="rounded-3xl border bg-card p-8 transition-shadow hover:shadow-lg hover:shadow-primary/10">
+            <div className="hover-lift rounded-3xl border bg-card p-8">
               <Building2 size={36} className="mb-6 text-primary" />
 
               <h3 className="text-xl font-bold">{t("employerTitle")}</h3>
