@@ -1,4 +1,4 @@
-import { BadgeCheck } from "lucide-react";
+import Image from "next/image";
 import { Link } from "@/i18n/navigation";
 import { cn } from "@/lib/utils";
 
@@ -14,10 +14,15 @@ export function Brand({
       href={href}
       className={cn("group inline-flex items-center gap-2 font-bold", className)}
     >
-      <span className="flex size-7 items-center justify-center rounded-full bg-brand-gradient text-white shadow-md shadow-primary/30 transition-transform duration-300 group-hover:rotate-12 group-hover:scale-110">
-        <BadgeCheck className="size-4.5" />
-      </span>
-      <span className="text-lg tracking-tight">Jooya</span>
+      {/* The logo is dark violet, so it turns white in the dark theme. */}
+      <Image
+        src="/jooya-wordmark.png"
+        alt="Jooya"
+        width={528}
+        height={200}
+        priority
+        className="h-7 w-auto transition-transform duration-300 group-hover:scale-105 dark:brightness-0 dark:invert"
+      />
     </Link>
   );
 }

@@ -22,6 +22,7 @@ import { useRouter } from "@/i18n/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
+import { Brand } from "@/components/shared/Brand";
 import { LangSwitch } from "@/components/layout/LangSwitch";
 import { ThemeToggle } from "@/components/layout/ThemeToggle";
 import {
@@ -231,9 +232,7 @@ export function DashboardShell({ children }: DashboardShellProps) {
   const sidebarContent = (
     <div className="flex h-full flex-col">
       <div className="border-b p-6">
-        <Link href="/" className="text-xl font-bold text-primary">
-          Jooya
-        </Link>
+        <Brand />
 
         <p className="mt-2 text-sm text-muted-foreground">
           {currentNavigation.title}
