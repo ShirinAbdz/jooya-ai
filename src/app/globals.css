@@ -236,3 +236,20 @@ html[lang="en"] {
   max-width: 72rem;
   margin-inline: auto;
 }
+
+/* Feature cards: the fill shows the time left; when it ends the next card opens. */
+.showcase-progress {
+  background: color-mix(in oklch, var(--tone) 14%, transparent);
+  transform-origin: left;
+  animation: showcase-progress 3s linear forwards;
+}
+[dir="rtl"] .showcase-progress {
+  transform-origin: right;
+}
+@keyframes showcase-progress {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .showcase-progress { animation: none; }
+}

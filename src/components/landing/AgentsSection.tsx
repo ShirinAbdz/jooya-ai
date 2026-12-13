@@ -1,87 +1,125 @@
+"use client";
 
-import { getTranslations } from "next-intl/server";
+import { useEffect, useRef, useState } from "react";
+import { useLocale, useTranslations } from "next-intl";
 import {
-  FileSearch,
-  FilePenLine,
   BriefcaseBusiness,
-  MessageCircle,
-  FileText,
-  Users,
   ClipboardCheck,
+  FilePenLine,
+  FileSearch,
+  FileText,
+  MessageCircle,
   UserCheck,
+  Users,
 } from "lucide-react";
+import { SectionHeading } from "./SectionHeading";
+import { PhonePreview, type PreviewKind } from "./PhonePreview";
 
-const seekerAgents = [
-  { key: "resumeAnalyzer", icon: FileSearch },
-  { key: "resumeTailor", icon: FilePenLine },
-  { key: "jobMatcher", icon: BriefcaseBusiness },
-  { key: "applicationCoach", icon: MessageCircle },
-];
+const groups = [
+  {
+    id: "seeker",
+    color: "var(--brand-to)",
+    items: [
+      { key: "resumeAnalyzer", icon: FileSearch, preview: "score" },
+      { key: "resumeTailor", icon: FilePenLine, preview: "document" },
+      { key: "jobMatcher", icon: BriefcaseBusiness, preview: "list" },
+      { key: "applicationCoach", icon: MessageCircle, preview: "chat" },
+    ],
+  },
+  {
+    id: "employer",
+    color: "var(--brand-from)",
+    items: [
+      { key: "jobWriter", icon: FileText, preview: "document" },
+      { key: "candidateFinder", icon: Users, preview: "list" },
+      { key: "resumeScreener", icon: ClipboardCheck, preview: "chat" },
+      { key: "candidateEvaluator", icon: UserCheck, preview: "score" },
+    ],
+  },
+] as const;
 
-const employerAgents = [
-  { key: "jobWriter", icon: FileText },
-  { key: "candidateFinder", icon: Users },
-  { key: "resumeScreener", icon: ClipboardCheck },
-  { key: "candidateEvaluator", icon: UserCheck },
-];
+function Showcase({ group }: { group: (typeof groups)[number] }) {
+  const t = useTranslations("Agents");
+  const ref = useRef<HTMLDivElement>(null);
+  const [active, setActive] = useState(0);
+  const [visible, setVisible] = useState(false);
+  const current = group.items[active];
 
-export async function AgentsSection() {
-  const t = await getTranslations("Agents");
+  // The timer only runs while the section is on screen.
+  useEffect(() => {
+    const observer = new IntersectionObserver(
+      ([entry]) => setVisible(entry.isIntersecting),
+      { threshold: 0.3 },
+    );
+    if (ref.current) observer.observe(ref.current);
+    return () => observer.disconnect();
+  }, []);
+
+  return (
+    <div
+      ref={ref}
+      className="rounded-3xl border bg-card/60 p-5 sm:p-10"
+      style={{ "--tone": group.color } as React.CSSProperties}
+    >
+      <h3 className="mb-8 text-center text-2xl font-bold">{t(group.id)}</h3>
+
+      <div className="grid items-center gap-8 lg:grid-cols-2">
+        <div className="space-y-4">
+          {group.items.map(({ key, icon: Icon }, i) => (
+            <button
+              key={key}
+              type="button"
+              aria-pressed={i === active}
+              onClick={() => setActive(i)}
+              className={`relative flex w-full items-start gap-4 overflow-hidden rounded-2xl border bg-card p-5 text-start ${
+                i === active ? "border-(--tone)" : ""
+              }`}
+            >
+              {i === active && (
+                <span
+                  aria-hidden
+                  className="showcase-progress absolute inset-0"
+                  style={{ animationPlayState: visible ? "running" : "paused" }}
+                  onAnimationEnd={() => setActive((i + 1) % group.items.length)}
+                />
+              )}
+              <span className="relative flex size-11 shrink-0 items-center justify-center rounded-full bg-(--tone) text-white">
+                <Icon className="size-5" />
+              </span>
+              <span className="relative">
+                <span className="block font-bold">{t(key)}</span>
+                <span className="mt-2 block text-sm leading-7 text-muted-foreground">
+                  {t(`${key}Desc`)}
+                </span>
+              </span>
+            </button>
+          ))}
+        </div>
+
+        <div className="order-first lg:order-none">
+          <PhonePreview
+            key={current.key}
+            kind={current.preview as PreviewKind}
+            title={t(current.key)}
+          />
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export function AgentsSection() {
+  const t = useTranslations("Agents");
+  const isFa = useLocale() === "fa";
 
   return (
     <section className="py-20">
       <div className="container mx-auto px-4">
-        <div className="mx-auto mb-14 max-w-2xl text-center">
-          <h2 className="text-3xl font-bold sm:text-4xl">
-            {t("title")}
-          </h2>
-          <p className="mt-4 text-sm leading-7 text-muted-foreground">
-            {t("description")}
-          </p>
-        </div>
-
-        <div className="space-y-12">
-          <div>
-            <h3 className="mb-6 text-xl font-bold">
-              {t("seeker")}
-            </h3>
-
-            <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-              {seekerAgents.map(({ key, icon: Icon }) => (
-                <article
-                  key={key}
-                  className="group hover-lift rounded-2xl border bg-card p-6"
-                >
-                  <Icon className="mb-5 text-primary transition-transform duration-300 group-hover:-rotate-6 group-hover:scale-110" size={30} />
-                  <h4 className="font-semibold">{t(key)}</h4>
-                  <p className="mt-3 text-sm leading-7 text-muted-foreground">
-                    {t(`${key}Desc`)}
-                  </p>
-                </article>
-              ))}
-            </div>
-          </div>
-
-          <div>
-            <h3 className="mb-6 text-xl font-bold">
-              {t("employer")}
-            </h3>
-
-            <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-              {employerAgents.map(({ key, icon: Icon }) => (
-                <article
-                  key={key}
-                  className="group hover-lift rounded-2xl border bg-card p-6"
-                >
-                  <Icon className="mb-5 text-primary transition-transform duration-300 group-hover:-rotate-6 group-hover:scale-110" size={30} />
-                  <h4 className="font-semibold">{t(key)}</h4>
-                  <p className="mt-3 text-sm leading-7 text-muted-foreground">
-                    {t(`${key}Desc`)}
-                  </p>
-                </article>
-              ))}
-            </div>
-          </div>
+        <SectionHeading pill={isFa ? "قابلیت‌ها" : "Features"} title={t("title")} />
+        <div className="space-y-10">
+          {groups.map((group) => (
+            <Showcase key={group.id} group={group} />
+          ))}
         </div>
       </div>
     </section>
