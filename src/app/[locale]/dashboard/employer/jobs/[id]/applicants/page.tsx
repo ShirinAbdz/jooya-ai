@@ -6,6 +6,8 @@ import { requireDashboardRole } from "@/lib/auth/require-dashboard-role";
 import { createClient } from "@/lib/supabase/server";
 import { getCurrentUser } from "@/lib/auth/current-user";
 import ApplicationStatusSelect from "@/components/dashboard/ApplicationStatusSelect";
+import { ApplicantResume } from "@/components/dashboard/ApplicantResume";
+import { ParsedResume } from "@/lib/ai/schemas";
 
 export const instant = false;
 
@@ -48,7 +50,9 @@ export default async function JobApplicantsPage({ params }: Props) {
   // دریافت درخواست‌های این آگهی
   const { data: applications, error: applicationsError } = await supabase
     .from("applications")
-    .select("id, seeker_id, cover_letter, status, created_at")
+    .select(
+      "id, seeker_id, cover_letter, status, created_at, resume_path, resume_name, resume_parsed",
+    )
     .eq("job_id", id)
     .order("created_at", { ascending: false });
 
@@ -255,6 +259,23 @@ export default async function JobApplicantsPage({ params }: Props) {
                     </p>
                   </div>
                 </div>
+
+                {application.resume_path && (
+                  <div>
+                    <p className="mb-2 text-sm font-medium">
+                      {isFa ? "رزومه ارسال‌شده" : "Submitted resume"}
+                    </p>
+
+                    <ApplicantResume
+                      applicationId={application.id}
+                      fileName={application.resume_name}
+                      parsed={
+                        ParsedResume.safeParse(application.resume_parsed).data ?? null
+                      }
+                      locale={locale}
+                    />
+                  </div>
+                )}
 
                 <div className="flex flex-wrap gap-3 border-t pt-4">
                   {seeker?.linkedin_url && (

@@ -1,9 +1,7 @@
-
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { createClient, getSessionUser } from "@/lib/supabase/client";
 
 type Props = {
   jobId: string;
@@ -11,14 +9,62 @@ type Props = {
 };
 
 type FormStatus = "idle" | "submitting" | "success" | "error";
+type ResumeOption = { id: string; file_name: string; status: string };
 
 export default function ApplyJobForm({ jobId, locale }: Props) {
   const router = useRouter();
   const isFa = locale === "fa";
 
   const [coverLetter, setCoverLetter] = useState("");
+  const [resumes, setResumes] = useState<ResumeOption[]>([]);
+  const [resumeId, setResumeId] = useState("");
   const [status, setStatus] = useState<FormStatus>("idle");
   const [message, setMessage] = useState("");
+
+  // Load the seeker's own analyzed resumes (the API only returns the caller's).
+  useEffect(() => {
+    let cancelled = false;
+
+    (async () => {
+      try {
+        const response = await fetch("/api/resumes");
+        if (!response.ok) return;
+
+        const result = await response.json();
+        const list = (result.data ?? []) as ResumeOption[];
+
+        if (!cancelled) setResumes(list.filter((item) => item.status === "parsed"));
+      } catch {
+        // The resume is optional, so a failed list is not an error for the user.
+      }
+    })();
+
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  const errorTexts: Record<string, string> = {
+    ALREADY_APPLIED: isFa
+      ? "قبلاً برای این موقعیت درخواست فرستاده‌ای."
+      : "You have already applied for this job.",
+    FORBIDDEN: isFa
+      ? "فقط کارجویان می‌توانند برای این موقعیت درخواست ارسال کنند."
+      : "Only job seekers can apply for this position.",
+    NOT_ALLOWED: isFa
+      ? "اجازه ارسال درخواست برای این آگهی را نداری."
+      : "You are not allowed to apply for this job.",
+    JOB_NOT_FOUND: isFa ? "این آگهی پیدا نشد." : "This job was not found.",
+    EXTERNAL_JOB: isFa
+      ? "برای این آگهی باید در سایت اصلی درخواست بدهی."
+      : "For this job you must apply on the original website.",
+    RESUME_NOT_FOUND: isFa
+      ? "این رزومه پیدا نشد یا هنوز تحلیل نشده."
+      : "This resume was not found or is not analyzed yet.",
+    RESUME_INVALID: isFa
+      ? "اطلاعات این رزومه معتبر نیست. دوباره آپلودش کن."
+      : "This resume's data is not valid. Upload it again.",
+  };
 
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -28,68 +74,33 @@ export default function ApplyJobForm({ jobId, locale }: Props) {
     setStatus("submitting");
     setMessage("");
 
-    const supabase = createClient();
-
     try {
-      const {
-        data: { user },
-        error: authError,
-      } = await getSessionUser(supabase);
+      const response = await fetch("/api/application", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          jobId,
+          ...(coverLetter.trim() && { coverLetter: coverLetter.trim() }),
+          ...(resumeId && { resumeId }),
+        }),
+      });
 
-      if (authError || !user) {
+      const result = await response.json().catch(() => ({}));
+
+      if (response.status === 401) {
         router.push(`/${locale}/login`);
         return;
       }
 
-      const { data: profile, error: profileError } = await supabase
-        .from("profiles")
-        .select("role")
-        .eq("id", user.id)
-        .maybeSingle();
-
-      if (profileError) throw profileError;
-
-      if (profile?.role !== "seeker") {
+      if (!response.ok) {
         setStatus("error");
         setMessage(
-          isFa
-            ? "فقط کارجویان می‌توانند برای این موقعیت درخواست ارسال کنند."
-            : "Only job seekers can apply for this position.",
+          errorTexts[result.error] ??
+            (isFa
+              ? "هنگام ثبت درخواست مشکلی پیش آمد. دوباره تلاش کن."
+              : "Something went wrong. Please try again."),
         );
         return;
-      }
-
-      const { error: insertError } = await supabase
-        .from("applications")
-        .insert({
-          job_id: jobId,
-          seeker_id: user.id,
-          cover_letter: coverLetter.trim() || null,
-          status: "pending",
-        });
-
-      if (insertError) {
-        if (insertError.code === "23505") {
-          setStatus("error");
-          setMessage(
-            isFa
-              ? "قبلاً برای این موقعیت درخواست فرستاده‌ای."
-              : "You have already applied for this job.",
-          );
-          return;
-        }
-
-        if (insertError.code === "42501") {
-          setStatus("error");
-          setMessage(
-            isFa
-              ? "اجازه ارسال درخواست برای این آگهی را نداری."
-              : "You are not allowed to apply for this job.",
-          );
-          return;
-        }
-
-        throw insertError;
       }
 
       setStatus("success");
@@ -127,6 +138,39 @@ export default function ApplyJobForm({ jobId, locale }: Props) {
         </p>
       ) : (
         <form onSubmit={handleSubmit} className="mt-5 space-y-4">
+          <div>
+            <label htmlFor="resume" className="mb-2 block text-sm font-medium">
+              {isFa ? "رزومه (اختیاری)" : "Resume (optional)"}
+            </label>
+
+            <select
+              id="resume"
+              value={resumeId}
+              onChange={(event) => setResumeId(event.target.value)}
+              disabled={status === "submitting"}
+              className="h-11 w-full rounded-xl border bg-background px-3 text-sm outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/20"
+            >
+              <option value="">
+                {isFa ? "بدون رزومه" : "No resume"}
+              </option>
+              {resumes.map((resume) => (
+                <option key={resume.id} value={resume.id}>
+                  {resume.file_name}
+                </option>
+              ))}
+            </select>
+
+            <p className="mt-1 text-xs text-muted-foreground">
+              {resumes.length === 0
+                ? isFa
+                  ? "رزومهٔ تحلیل‌شده‌ای نداری. از پنل کارجو می‌توانی آپلودش کنی."
+                  : "You have no analyzed resume. You can upload one from your dashboard."
+                : isFa
+                  ? "یک کپی از این رزومه برای کارفرما فرستاده می‌شود و تغییر بعدی‌ات روی آن اثر نمی‌گذارد."
+                  : "A copy of this resume is sent to the employer; later changes will not affect it."}
+            </p>
+          </div>
+
           <div>
             <label
               htmlFor="coverLetter"
