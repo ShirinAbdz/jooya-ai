@@ -83,18 +83,3 @@ export const sampleCandidates = [
     skills: ["Node.js", "PostgreSQL", "Docker"],
   },
 ];
-
-export const technologies = [
-  { name: "React", cat: "frontend", color: "#087ea4" },
-  { name: "Python", cat: "backend", color: "#3776ab" },
-  { name: "JavaScript", cat: "frontend", color: "#c9a800" },
-  { name: "TypeScript", cat: "frontend", color: "#3178c6" },
-  { name: "Next.js", cat: "frontend", color: "#111827" },
-  { name: "Node.js", cat: "backend", color: "#3c873a" },
-  { name: "AWS", cat: "devops", color: "#e07b00" },
-  { name: "Docker", cat: "devops", color: "#2496ed" },
-  { name: "Figma", cat: "design", color: "#a259ff" },
-  { name: "PostgreSQL", cat: "backend", color: "#336791" },
-  { name: "Kubernetes", cat: "devops", color: "#326ce5" },
-  { name: "Vue.js", cat: "frontend", color: "#42b883" },
-] as const;

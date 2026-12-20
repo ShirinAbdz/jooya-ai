@@ -115,7 +115,7 @@ export function SignupForm() {
         </p>
       )}
 
-      <Button type="submit" className="w-full" disabled={isLoading}>
+      <Button type="submit" className="w-full" isLoading={isLoading}>
         {isLoading ? t("signingUp") : t("signup")}
       </Button>
     </form>

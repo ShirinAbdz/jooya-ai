@@ -44,6 +44,7 @@ export default async function LoginPage({ params }: LoginPageProps) {
     <AuthShell
       title={t("loginTitle")}
       subtitle={t("loginSubtitle")}
+      flipIllustration={locale === "fa"}
       footer={
         <>
           {t("noAccount")}{" "}

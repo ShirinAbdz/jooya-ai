@@ -64,14 +64,14 @@ function Showcase({ group }: { group: (typeof groups)[number] }) {
       <h3 className="mb-8 text-center text-2xl font-bold">{t(group.id)}</h3>
 
       <div className="grid items-center gap-8 lg:grid-cols-2">
-        <div className="space-y-4">
+        <div className="showcase-items space-y-4">
           {group.items.map(({ key, icon: Icon }, i) => (
             <button
               key={key}
               type="button"
               aria-pressed={i === active}
               onClick={() => setActive(i)}
-              className={`relative flex w-full items-start gap-4 overflow-hidden rounded-2xl border bg-card p-5 text-start ${
+              className={`showcase-item relative flex w-full items-start gap-4 overflow-hidden rounded-2xl border bg-card p-5 text-start ${
                 i === active ? "border-(--tone)" : ""
               }`}
             >

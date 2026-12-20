@@ -3,6 +3,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { LoaderCircle } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 
 type ApplicationStatus =
@@ -44,28 +45,35 @@ export default function ApplicationStatusSelect({
     setLoading(true);
     setError("");
 
-    const supabase = createClient();
+    try {
+      const supabase = createClient();
+      const { data, error: updateError } = await supabase
+        .from("applications")
+        .update({ status: nextStatus })
+        .eq("id", applicationId)
+        .select("id")
+        .maybeSingle();
 
-    const { data, error: updateError } = await supabase
-      .from("applications")
-      .update({ status: nextStatus })
-      .eq("id", applicationId)
-      .select("id")
-      .maybeSingle();
+      if (updateError || !data) {
+        setError(
+          isFa
+            ? "تغییر وضعیت انجام نشد. دوباره تلاش کنید."
+            : "Could not update application status.",
+        );
+        return;
+      }
 
-    if (updateError || !data) {
+      setStatus(nextStatus);
+      router.refresh();
+    } catch {
       setError(
         isFa
           ? "تغییر وضعیت انجام نشد. دوباره تلاش کنید."
           : "Could not update application status.",
       );
+    } finally {
       setLoading(false);
-      return;
     }
-
-    setStatus(nextStatus);
-    setLoading(false);
-    router.refresh();
   }
 
   return (
@@ -90,7 +98,8 @@ export default function ApplicationStatusSelect({
       </select>
 
       {loading && (
-        <p className="text-xs text-muted-foreground">
+        <p className="flex items-center gap-2 text-xs text-muted-foreground" role="status">
+          <LoaderCircle aria-hidden="true" className="size-3 animate-spin" />
           {isFa ? "در حال ذخیره..." : "Saving..."}
         </p>
       )}

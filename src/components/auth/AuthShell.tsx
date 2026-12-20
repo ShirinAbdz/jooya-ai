@@ -7,12 +7,14 @@ export function AuthShell({
   children,
   footer,
   wide,
+  flipIllustration = false,
 }: {
   title: string;
   subtitle?: string;
   children: React.ReactNode;
   footer?: React.ReactNode;
   wide?: boolean;
+  flipIllustration?: boolean;
 }) {
   return (
     <main className="bg-brand-soft flex flex-1 items-center justify-center px-4 py-14">
@@ -27,7 +29,9 @@ export function AuthShell({
             height={480}
             priority
             sizes="(min-width: 1024px) 480px, 0px"
-            className="animate-float-slow relative h-auto w-full drop-shadow-xl"
+            className={`animate-float-slow relative h-auto w-full drop-shadow-xl ${
+              flipIllustration ? "image-flip-ltr" : ""
+            }`}
           />
         </div>
 

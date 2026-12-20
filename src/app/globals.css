@@ -202,6 +202,20 @@ html[lang="en"] {
 .fade-up {
   animation: fade-up 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
+.image-flip-ltr {
+  scale: -1 1;
+}
+.scroll-reveal[data-ready="true"] {
+  opacity: 0;
+  transform: translateY(16px);
+  transition:
+    opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.scroll-reveal[data-visible="true"] {
+  opacity: 1;
+  transform: none;
+}
 
 /* Card that lifts and glows on hover */
 .hover-lift {
@@ -221,6 +235,12 @@ html[lang="en"] {
   .animate-float-slow,
   .fade-up {
     animation: none;
+  }
+  .scroll-reveal,
+  .scroll-reveal[data-ready="true"] {
+    opacity: 1;
+    transform: none;
+    transition: none;
   }
   .hover-lift:hover {
     transform: none;
@@ -252,4 +272,9 @@ html[lang="en"] {
 }
 @media (prefers-reduced-motion: reduce) {
   .showcase-progress { animation: none; }
+}
+@media (max-width: 1012px) {
+  .showcase-items > .showcase-item:not([aria-pressed="true"]) {
+    display: none;
+  }
 }

@@ -6,6 +6,7 @@ import {
   CalendarDays,
   Laptop,
 } from "lucide-react";
+import { RelativeDate } from "@/components/shared/RelativeDate";
 
 export type PublicJob = {
   id: string;
@@ -120,7 +121,13 @@ export default function JobCard({ job, locale }: Props) {
 
             <span className="inline-flex items-center gap-1.5">
               <CalendarDays className="size-3.5" />
-              {new Date(date).toLocaleDateString(isFa ? "fa-IR" : "en-US")}
+              <RelativeDate
+                value={date}
+                locale={locale}
+                exactDate={new Date(date).toLocaleDateString(
+                  isFa ? "fa-IR" : "en-US",
+                )}
+              />
             </span>
           </div>
 

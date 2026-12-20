@@ -1,6 +1,8 @@
 import { BriefcaseBusiness, MapPin, Clock3, Building2 } from "lucide-react";
 import Link from "next/link";
 import type { PublicJob } from "./types";
+import { RelativeDate } from "@/components/shared/RelativeDate";
+import { formatSalary } from "@/lib/format-salary";
 
 type Props = {
   job: PublicJob;
@@ -31,34 +33,7 @@ const experienceLabels: Record<string, { fa: string; en: string }> = {
 export default function JobCard({ job, locale }: Props) {
   const isFa = locale === "fa";
   const isExternal = job.source_type === "external";
-  const salary = (() => {
-    if (job.salary_min == null && job.salary_max == null) return null;
-
-    const currency = job.salary_currency ?? "USD";
-    const formatter = new Intl.NumberFormat(isFa ? "fa-IR" : "en-US");
-
-    const min =
-      job.salary_min != null ? formatter.format(job.salary_min) : null;
-    const max =
-      job.salary_max != null ? formatter.format(job.salary_max) : null;
-
-    const amount = min && max ? `${min} - ${max}` : (min ?? max);
-
-    const currencyLabel =
-      currency === "IRR" ? (isFa ? "ریال" : "IRR") : currency;
-
-    const periodLabels = {
-      hourly: isFa ? "ساعتی" : "hourly",
-      monthly: isFa ? "ماهانه" : "monthly",
-      yearly: isFa ? "سالانه" : "yearly",
-    };
-
-    const period = job.salary_period
-      ? ` / ${periodLabels[job.salary_period]}`
-      : "";
-
-    return `${amount} ${currencyLabel}${period}`;
-  })();
+  const salary = formatSalary(job, locale);
 
   const workplace = job.workplace_type
     ? workplaceLabels[job.workplace_type]?.[isFa ? "fa" : "en"]
@@ -72,13 +47,8 @@ export default function JobCard({ job, locale }: Props) {
     ? experienceLabels[job.experience_level]?.[isFa ? "fa" : "en"]
     : null;
 
-  const publishedDate = job.published_at
-    ? new Intl.DateTimeFormat(isFa ? "fa-IR" : "en-US", {
-        year: "numeric",
-        month: "short",
-        day: "numeric",
-      }).format(new Date(job.published_at))
-    : null;
+  const publishedDate =
+    job.published_at ?? (job.source_type === "direct" ? job.created_at : null);
 
   return (
     <article className="rounded-2xl border bg-card p-5 shadow-sm shadow-primary/5 transition-shadow hover:shadow-md">
@@ -173,7 +143,15 @@ export default function JobCard({ job, locale }: Props) {
         <div className="flex flex-wrap gap-2">
           {experience && <span>{experience}</span>}
           {experience && publishedDate && <span>·</span>}
-          {publishedDate && <span>{publishedDate}</span>}
+          {publishedDate && (
+            <RelativeDate
+              value={publishedDate}
+              locale={locale}
+              exactDate={new Date(publishedDate).toLocaleDateString(
+                isFa ? "fa-IR" : "en-US",
+              )}
+            />
+          )}
         </div>
 
         {salary && (

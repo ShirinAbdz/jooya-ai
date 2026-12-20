@@ -20,7 +20,6 @@
   "Navigation": {
     "home": "Home",
     "jobs": "Jobs",
-    "technologies": "Technologies",
     "login": "Login",
     "signup": "Sign up"
   },
@@ -29,8 +28,16 @@
     "quickLinks": "Quick Links",
     "home": "Home",
     "jobs": "Jobs",
-    "technologies": "Technologies",
     "copyright": "All rights reserved."
+  },
+  "JobForm": {
+    "millionToman": "million toman"
+  },
+  "EmployerJobs": {
+    "closeJob": "Close position",
+    "closeConfirm": "Close this job listing? It will no longer appear publicly, and application history will be kept.",
+    "closeSuccess": "Job listing closed. Application history was kept.",
+    "closeError": "Could not close the job listing. Please try again."
   },
   "Agents": {
     "title": "8 AI Agents, One Platform",

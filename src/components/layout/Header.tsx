@@ -88,7 +88,6 @@ export function Header() {
   const navLinks = [
     { href: "/", label: t("home") },
     { href: "/jobs", label: t("jobs") },
-    { href: "/technologies", label: t("technologies") },
     { href: "/about", label: isFa ? "درباره ما" : "About" },
   ] as const;
 

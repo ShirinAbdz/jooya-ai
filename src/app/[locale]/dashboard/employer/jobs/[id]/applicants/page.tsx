@@ -8,6 +8,7 @@ import { getCurrentUser } from "@/lib/auth/current-user";
 import ApplicationStatusSelect from "@/components/dashboard/ApplicationStatusSelect";
 import { ApplicantResume } from "@/components/dashboard/ApplicantResume";
 import { ParsedResume } from "@/lib/ai/schemas";
+import { RelativeDate } from "@/components/shared/RelativeDate";
 
 export const instant = false;
 
@@ -313,10 +314,16 @@ export default async function JobApplicantsPage({ params }: Props) {
                 </div>
 
                 <p className="text-xs text-muted-foreground">
-                  {isFa ? "زمان ارسال درخواست: " : "Applied on: "}
-                  {new Date(application.created_at).toLocaleDateString(
-                    isFa ? "fa-IR" : "en-US",
-                  )}
+                  {isFa ? "زمان ارسال درخواست: " : "Applied: "}
+                  <RelativeDate
+                    value={application.created_at}
+                    locale={locale}
+                    exactDate={new Date(
+                      application.created_at,
+                    ).toLocaleDateString(
+                      isFa ? "fa-IR" : "en-US",
+                    )}
+                  />
                 </p>
               </article>
             );

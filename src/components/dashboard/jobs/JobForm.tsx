@@ -2,12 +2,14 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { toast } from "sonner";
 
 import { createClient, getSessionUser } from "@/lib/supabase/client";
 import { jobSchema, type JobFormInput } from "@/lib/validations/job";
+import { RIALS_PER_MILLION_TOMAN } from "@/lib/format-salary";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -48,8 +50,8 @@ const emptyValues: JobFormInput = {
   experienceLevel: "",
   salaryMin: "",
   salaryMax: "",
-  salaryCurrency: "",
-  salaryPeriod: "",
+  salaryCurrency: "IRR",
+  salaryPeriod: "monthly",
 };
 
 function toLines(value: string[] | null | undefined) {
@@ -65,7 +67,16 @@ function toArray(value: string) {
 
 export default function JobForm({ locale, initialData }: Props) {
   const isRTL = locale === "fa";
+  const t = useTranslations("JobForm");
   const router = useRouter();
+  const initialSalaryCurrency = initialData
+    ? initialData.salary_currency ??
+      (initialData.salary_min != null || initialData.salary_max != null
+        ? "USD"
+        : "IRR")
+    : "IRR";
+  const salaryInputFactor =
+    initialSalaryCurrency === "IRR" ? RIALS_PER_MILLION_TOMAN : 1;
 
   const [savingStatus, setSavingStatus] = useState<
     "draft" | "published" | null
@@ -90,14 +101,14 @@ export default function JobForm({ locale, initialData }: Props) {
           experienceLevel: initialData.experience_level ?? "",
           salaryMin:
             initialData.salary_min != null
-              ? String(initialData.salary_min)
+              ? String(initialData.salary_min / salaryInputFactor)
               : "",
           salaryMax:
             initialData.salary_max != null
-              ? String(initialData.salary_max)
+              ? String(initialData.salary_max / salaryInputFactor)
               : "",
-          salaryCurrency: initialData.salary_currency ?? "",
-          salaryPeriod: initialData.salary_period ?? "",
+          salaryCurrency: initialSalaryCurrency,
+          salaryPeriod: initialData.salary_period ?? "monthly",
         }
       : emptyValues,
   });
@@ -149,10 +160,16 @@ export default function JobForm({ locale, initialData }: Props) {
         workplace_type: values.workplaceType || null,
         employment_type: values.employmentType || null,
         experience_level: values.experienceLevel || null,
-        salary_min: values.salaryMin === "" ? null : Number(values.salaryMin),
-        salary_max: values.salaryMax === "" ? null : Number(values.salaryMax),
-        salary_currency: values.salaryCurrency || null,
-        salary_period: values.salaryPeriod || null,
+        salary_min:
+          values.salaryMin === ""
+            ? null
+            : Math.round(Number(values.salaryMin) * salaryInputFactor),
+        salary_max:
+          values.salaryMax === ""
+            ? null
+            : Math.round(Number(values.salaryMax) * salaryInputFactor),
+        salary_currency: values.salaryCurrency || "IRR",
+        salary_period: values.salaryPeriod || "monthly",
         status,
         published_at: status === "published" ? new Date().toISOString() : null,
         updated_at: new Date().toISOString(),
@@ -414,13 +431,23 @@ export default function JobForm({ locale, initialData }: Props) {
             <Label htmlFor="salaryMin">
               {isRTL ? "حداقل حقوق" : "Minimum Salary"}
             </Label>
-            <Input
-              id="salaryMin"
-              type="number"
-              min="0"
-              {...register("salaryMin")}
-              aria-invalid={!!errors.salaryMin}
-            />
+            <div className="relative">
+              <Input
+                id="salaryMin"
+                type="number"
+                min="0"
+                step="0.01"
+                dir="ltr"
+                className="pe-36"
+                {...register("salaryMin")}
+                aria-invalid={!!errors.salaryMin}
+              />
+              <span className="pointer-events-none absolute inset-y-0 end-3 flex items-center text-xs text-muted-foreground">
+                {initialSalaryCurrency === "IRR"
+                  ? t("millionToman")
+                  : initialSalaryCurrency}
+              </span>
+            </div>
             {errorText(errors.salaryMin?.message)}
           </div>
 
@@ -428,30 +455,24 @@ export default function JobForm({ locale, initialData }: Props) {
             <Label htmlFor="salaryMax">
               {isRTL ? "حداکثر حقوق" : "Maximum Salary"}
             </Label>
-            <Input
-              id="salaryMax"
-              type="number"
-              min="0"
-              {...register("salaryMax")}
-              aria-invalid={!!errors.salaryMax}
-            />
+            <div className="relative">
+              <Input
+                id="salaryMax"
+                type="number"
+                min="0"
+                step="0.01"
+                dir="ltr"
+                className="pe-36"
+                {...register("salaryMax")}
+                aria-invalid={!!errors.salaryMax}
+              />
+              <span className="pointer-events-none absolute inset-y-0 end-3 flex items-center text-xs text-muted-foreground">
+                {initialSalaryCurrency === "IRR"
+                  ? t("millionToman")
+                  : initialSalaryCurrency}
+              </span>
+            </div>
             {errorText(errors.salaryMax?.message)}
-          </div>
-
-          <div className={fieldClass}>
-            <Label htmlFor="salaryCurrency">
-              {isRTL ? "واحد پول" : "Currency"}
-            </Label>
-            <select
-              id="salaryCurrency"
-              {...register("salaryCurrency")}
-              className={selectClass}
-            >
-              <option value="">{isRTL ? "انتخاب کنید" : "Select"}</option>
-              <option value="IRR">IRR</option>
-              <option value="USD">USD</option>
-              <option value="EUR">EUR</option>
-            </select>
           </div>
 
           <div className={fieldClass}>
@@ -478,6 +499,7 @@ export default function JobForm({ locale, initialData }: Props) {
         <Button
           type="button"
           variant="outline"
+          isLoading={savingStatus === "draft"}
           disabled={isSubmitting || savingStatus !== null}
           onClick={handleSubmit((values) => saveJob(values, "draft"))}
         >
@@ -492,6 +514,7 @@ export default function JobForm({ locale, initialData }: Props) {
 
         <Button
           type="button"
+          isLoading={savingStatus === "published"}
           disabled={isSubmitting || savingStatus !== null}
           onClick={handleSubmit((values) => saveJob(values, "published"))}
         >

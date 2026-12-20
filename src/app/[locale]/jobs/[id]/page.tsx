@@ -5,6 +5,8 @@ import { createClient } from "@/lib/supabase/server";
 import type { PublicJob } from "@/components/jobs/types";
 import ApplyJobForm from "@/components/jobs/ApplyJobForm";
 import SaveJobButton from "@/components/jobs/SaveJobButton";
+import { RelativeDate } from "@/components/shared/RelativeDate";
+import { formatSalary } from "@/lib/format-salary";
 
 export const instant = false;
 
@@ -38,9 +40,6 @@ const labels = {
     mid: "متوسط",
     senior: "ارشد",
     lead: "مدیر / سرپرست",
-    hourly: "ساعتی",
-    monthly: "ماهانه",
-    yearly: "سالانه",
     published: "تاریخ انتشار",
     unavailable: "اطلاعات این آگهی در دسترس نیست.",
     apply: "درخواست همکاری",
@@ -79,9 +78,6 @@ const labels = {
     mid: "Mid-level",
     senior: "Senior",
     lead: "Lead",
-    hourly: "Hourly",
-    monthly: "Monthly",
-    yearly: "Yearly",
     published: "Published",
     unavailable: "This job information is unavailable.",
     apply: "Apply for this job",
@@ -107,38 +103,6 @@ function safeWebsiteUrl(value: string | null) {
   } catch {
     return null;
   }
-}
-
-function formatSalary(job: PublicJob, locale: string) {
-  if (job.salary_min === null && job.salary_max === null) {
-    return null;
-  }
-
-  const currency = job.salary_currency ?? "USD";
-
-  const formatter = new Intl.NumberFormat(locale === "fa" ? "fa-IR" : "en-US", {
-    maximumFractionDigits: 0,
-  });
-
-  const min = job.salary_min !== null ? formatter.format(job.salary_min) : null;
-
-  const max = job.salary_max !== null ? formatter.format(job.salary_max) : null;
-
-  const amount =
-    min && max
-      ? `${min} – ${max}`
-      : min
-        ? `${locale === "fa" ? "از" : "From"} ${min}`
-        : `${locale === "fa" ? "تا" : "Up to"} ${max}`;
-
-  const currencyLabel =
-    currency === "IRR" ? (locale === "fa" ? "ریال" : "IRR") : currency;
-
-  const period = job.salary_period
-    ? labels[locale === "fa" ? "fa" : "en"][job.salary_period]
-    : "";
-
-  return `${amount} ${currencyLabel}${period ? ` / ${period}` : ""}`;
 }
 
 export default async function JobDetailsPage({ params }: Props) {
@@ -248,10 +212,11 @@ export default async function JobDetailsPage({ params }: Props) {
 
   const salary = formatSalary(job, locale);
 
-  const publishedDate = job.published_at ? new Date(job.published_at) : null;
+  const publishedAt = job.published_at;
+  const publishedDate = publishedAt ? new Date(publishedAt) : null;
 
   const validPublishedDate =
-    publishedDate && !Number.isNaN(publishedDate.getTime())
+    publishedAt && publishedDate && !Number.isNaN(publishedDate.getTime())
       ? new Intl.DateTimeFormat(isFa ? "fa-IR" : "en-US", {
           dateStyle: "long",
         }).format(publishedDate)
@@ -295,9 +260,14 @@ export default async function JobDetailsPage({ params }: Props) {
                   {isFa ? "ثبت‌شده در جویا" : "Posted on Jooya"}
                 </span>
               )}
-              {validPublishedDate && (
+              {validPublishedDate && publishedAt && (
                 <p className="mt-3 text-sm text-muted-foreground">
-                  {t.published}: {validPublishedDate}
+                  {t.published}:{" "}
+                  <RelativeDate
+                    value={publishedAt}
+                    locale={locale}
+                    exactDate={validPublishedDate}
+                  />
                 </p>
               )}
             </div>

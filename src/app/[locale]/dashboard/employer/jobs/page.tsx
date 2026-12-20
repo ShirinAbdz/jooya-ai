@@ -11,6 +11,8 @@ import { connection } from "next/server";
 import { requireDashboardRole } from "@/lib/auth/require-dashboard-role";
 import { createClient } from "@/lib/supabase/server";
 import { getCurrentUser } from "@/lib/auth/current-user";
+import { RelativeDate } from "@/components/shared/RelativeDate";
+import { CloseJobButton } from "@/components/dashboard/jobs/CloseJobButton";
 
 type Props = {
   params: Promise<{ locale: string }>;
@@ -31,7 +33,7 @@ export default async function EmployerJobsPage({ params }: Props) {
   const { data: jobs, error } = await supabase
     .from("jobs")
     .select(
-      "id, title, status, location, workplace_type, employment_type, created_at",
+      "id, title, status, location, workplace_type, employment_type, created_at, published_at",
     )
     .eq("employer_id", user.id)
     .order("created_at", { ascending: false });
@@ -150,9 +152,13 @@ export default async function EmployerJobsPage({ params }: Props) {
 
                     <span className="inline-flex items-center gap-1.5">
                       <CalendarDays className="size-4" />
-                      {new Date(job.created_at).toLocaleDateString(
-                        isFa ? "fa-IR" : "en-US",
-                      )}
+                      <RelativeDate
+                        value={job.published_at ?? job.created_at}
+                        locale={locale}
+                        exactDate={new Date(
+                          job.published_at ?? job.created_at,
+                        ).toLocaleDateString(isFa ? "fa-IR" : "en-US")}
+                      />
                     </span>
                   </div>
                 </div>
@@ -185,6 +191,10 @@ export default async function EmployerJobsPage({ params }: Props) {
                     <Pencil className="size-4" />
                     {isFa ? "ویرایش" : "Edit"}
                   </Link>
+
+                  {job.status !== "closed" && (
+                    <CloseJobButton jobId={job.id} />
+                  )}
                 </div>
               </div>
             </div>

@@ -12,6 +12,7 @@ import { requireDashboardRole } from "@/lib/auth/require-dashboard-role";
 import { createClient } from "@/lib/supabase/server";
 import { getCurrentUser } from "@/lib/auth/current-user";
 import { HiringTrend } from "@/components/dashboard/HiringTrend";
+import { RelativeDate } from "@/components/shared/RelativeDate";
 export const instant = false;
 type Props = {
   params: Promise<{ locale: string }>;
@@ -31,7 +32,7 @@ export default async function EmployerDashboardPage({ params }: Props) {
 
   const { data: jobs, error: jobsError } = await supabase
     .from("jobs")
-    .select("id, title, status, created_at")
+    .select("id, title, status, created_at, published_at")
     .eq("employer_id", user.id)
     .order("created_at", { ascending: false });
 
@@ -205,9 +206,13 @@ export default async function EmployerDashboardPage({ params }: Props) {
                   <h3 className="font-medium">{job.title}</h3>
 
                   <p className="mt-1 text-xs text-muted-foreground">
-                    {new Date(job.created_at).toLocaleDateString(
-                      isFa ? "fa-IR" : "en-US",
-                    )}
+                    <RelativeDate
+                      value={job.published_at ?? job.created_at}
+                      locale={locale}
+                      exactDate={new Date(
+                        job.published_at ?? job.created_at,
+                      ).toLocaleDateString(isFa ? "fa-IR" : "en-US")}
+                    />
                   </p>
                 </div>
 

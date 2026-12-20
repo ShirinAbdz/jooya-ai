@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { MapPin } from "lucide-react";
+import { RelativeDate } from "@/components/shared/RelativeDate";
 
 export type AppItem = {
   id: string;
@@ -89,7 +90,13 @@ export function ApplicationsList({
                   {a.location} ·{" "}
                 </>
               )}
-              {new Date(a.createdAt).toLocaleDateString(isFa ? "fa-IR" : "en-US")}
+              <RelativeDate
+                value={a.createdAt}
+                locale={locale}
+                exactDate={new Date(a.createdAt).toLocaleDateString(
+                  isFa ? "fa-IR" : "en-US",
+                )}
+              />
             </p>
           </div>
           <span

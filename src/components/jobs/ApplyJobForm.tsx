@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
+import { LoaderCircle } from "lucide-react";
 
 type Props = {
   jobId: string;
@@ -208,8 +209,15 @@ export default function ApplyJobForm({ jobId, locale }: Props) {
           <button
             type="submit"
             disabled={status === "submitting"}
+            aria-busy={status === "submitting"}
             className="w-full rounded-xl bg-primary px-5 py-3 font-medium text-primary-foreground transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto"
           >
+            {status === "submitting" && (
+              <LoaderCircle
+                aria-hidden="true"
+                className="me-2 inline size-4 animate-spin"
+              />
+            )}
             {status === "submitting"
               ? isFa
                 ? "در حال ارسال..."

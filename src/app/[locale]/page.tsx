@@ -13,6 +13,7 @@ import {
 import { AgentsSection } from "@/components/landing/AgentsSection";
 import { HowItWorksSection } from "@/components/landing/HowItWorksSection";
 import { BenefitsSection } from "@/components/landing/BenefitsSection";
+import { ScrollReveal } from "@/components/shared/ScrollReveal";
 export const instant = false;
 
 const features = [
@@ -69,7 +70,9 @@ export default async function Home() {
               height={570}
               priority
               sizes="(min-width: 1024px) 448px, 80vw"
-              className="animate-float relative h-auto w-full max-w-[22rem] drop-shadow-2xl"
+              className={`animate-float relative h-auto w-full max-w-[22rem] drop-shadow-2xl ${
+                isFa ? "" : "image-flip-ltr"
+              }`}
             />
             <span
               className="animate-float absolute -bottom-2 start-2 flex size-16 items-center justify-center rounded-2xl bg-card text-primary shadow-lg"
@@ -104,54 +107,62 @@ export default async function Home() {
       </section>
 
       {/* Role Selection */}
-      <section className="bg-muted/30 py-20">
-        <div className="container mx-auto px-4">
-          <h2 className="mb-12 text-center text-2xl font-bold sm:text-3xl">
-            {t("chooseRole")}
-          </h2>
+      <ScrollReveal>
+        <section className="bg-muted/30 py-20">
+          <div className="container mx-auto px-4">
+            <h2 className="mb-12 text-center text-2xl font-bold sm:text-3xl">
+              {t("chooseRole")}
+            </h2>
 
-          <div className="mx-auto grid max-w-4xl gap-6 md:grid-cols-2">
-            <div className="hover-lift rounded-3xl border bg-card p-8">
-              <BriefcaseBusiness size={36} className="mb-6 text-primary" />
+            <div className="mx-auto grid max-w-4xl gap-6 md:grid-cols-2">
+              <div className="hover-lift rounded-3xl border bg-card p-8">
+                <BriefcaseBusiness size={36} className="mb-6 text-primary" />
 
-              <h3 className="text-xl font-bold">{t("seekerTitle")}</h3>
+                <h3 className="text-xl font-bold">{t("seekerTitle")}</h3>
 
-              <p className="mt-4 min-h-16 text-sm leading-7 text-muted-foreground">
-                {t("seekerDescription")}
-              </p>
+                <p className="mt-4 min-h-16 text-sm leading-7 text-muted-foreground">
+                  {t("seekerDescription")}
+                </p>
 
-              <Link
-                href="/signup"
-                className="mt-6 inline-flex items-center gap-2 text-sm font-semibold text-primary hover:underline"
-              >
-                {t("seekerCta")}
-                <ArrowUpLeft size={16} />
-              </Link>
-            </div>
+                <Link
+                  href="/signup"
+                  className="mt-6 inline-flex items-center gap-2 text-sm font-semibold text-primary hover:underline"
+                >
+                  {t("seekerCta")}
+                  <ArrowUpLeft size={16} />
+                </Link>
+              </div>
 
-            <div className="hover-lift rounded-3xl border bg-card p-8">
-              <Building2 size={36} className="mb-6 text-primary" />
+              <div className="hover-lift rounded-3xl border bg-card p-8">
+                <Building2 size={36} className="mb-6 text-primary" />
 
-              <h3 className="text-xl font-bold">{t("employerTitle")}</h3>
+                <h3 className="text-xl font-bold">{t("employerTitle")}</h3>
 
-              <p className="mt-4 min-h-16 text-sm leading-7 text-muted-foreground">
-                {t("employerDescription")}
-              </p>
+                <p className="mt-4 min-h-16 text-sm leading-7 text-muted-foreground">
+                  {t("employerDescription")}
+                </p>
 
-              <Link
-                href="/signup"
-                className="mt-6 inline-flex items-center gap-2 text-sm font-semibold text-primary hover:underline"
-              >
-                {t("employerCta")}
-                <ArrowUpLeft size={16} />
-              </Link>
+                <Link
+                  href="/signup"
+                  className="mt-6 inline-flex items-center gap-2 text-sm font-semibold text-primary hover:underline"
+                >
+                  {t("employerCta")}
+                  <ArrowUpLeft size={16} />
+                </Link>
+              </div>
             </div>
           </div>
-        </div>
-      </section>
-      <AgentsSection />
-      <HowItWorksSection />
-      <BenefitsSection />
+        </section>
+      </ScrollReveal>
+      <ScrollReveal>
+        <AgentsSection />
+      </ScrollReveal>
+      <ScrollReveal>
+        <HowItWorksSection />
+      </ScrollReveal>
+      <ScrollReveal>
+        <BenefitsSection />
+      </ScrollReveal>
     </main>
   );
 }

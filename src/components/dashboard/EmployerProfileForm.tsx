@@ -252,7 +252,7 @@ export function EmployerProfileForm({ locale }: Props) {
       </div>
 
       <div className="flex justify-end">
-        <Button type="submit" disabled={saving}>
+        <Button type="submit" isLoading={saving}>
           {saving
             ? isRTL
               ? "در حال ذخیره..."

@@ -27,9 +27,6 @@ export async function Footer() {
               <Link href="/jobs" className="hover:text-primary">
                 {t("jobs")}
               </Link>
-              <Link href="/technologies" className="hover:text-primary">
-                {t("technologies")}
-              </Link>
             </nav>
           </div>
 

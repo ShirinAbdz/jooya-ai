@@ -3,6 +3,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { LoaderCircle } from "lucide-react";
 import { createClient, getSessionUser } from "@/lib/supabase/client";
 
 type Props = {
@@ -134,9 +135,14 @@ export default function SaveJobButton({
         onClick={handleToggleSave}
         disabled={isLoading}
         aria-pressed={isSaved}
+        aria-busy={isLoading}
         className="inline-flex items-center gap-2 rounded-xl border px-4 py-2 text-sm font-medium transition hover:bg-accent disabled:cursor-not-allowed disabled:opacity-50"
       >
-        <span aria-hidden="true">{isSaved ? "★" : "☆"}</span>
+        {isLoading ? (
+          <LoaderCircle aria-hidden="true" className="size-4 animate-spin" />
+        ) : (
+          <span aria-hidden="true">{isSaved ? "★" : "☆"}</span>
+        )}
 
         {isLoading
           ? isFa
