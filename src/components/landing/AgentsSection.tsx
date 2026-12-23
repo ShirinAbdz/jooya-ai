@@ -2,6 +2,8 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
+import { ArrowUpLeft, ArrowUpRight } from "lucide-react";
+import { Link } from "@/i18n/navigation";
 import {
   BriefcaseBusiness,
   ClipboardCheck,
@@ -40,6 +42,7 @@ const groups = [
 
 function Showcase({ group }: { group: (typeof groups)[number] }) {
   const t = useTranslations("Agents");
+  const isFa = useLocale() === "fa";
   const ref = useRef<HTMLDivElement>(null);
   const [active, setActive] = useState(0);
   const [visible, setVisible] = useState(false);
@@ -103,6 +106,24 @@ function Showcase({ group }: { group: (typeof groups)[number] }) {
             title={t(current.key)}
           />
         </div>
+      </div>
+
+      <div className="mt-8 flex justify-center">
+        <Link
+          href={
+            group.id === "seeker"
+              ? "/dashboard/seeker/agents"
+              : "/dashboard/employer/agents"
+          }
+          className="inline-flex items-center gap-2 rounded-lg bg-primary px-5 py-3 text-sm font-medium text-primary-foreground"
+        >
+          {t("openWorkspace")}
+          {isFa ? (
+            <ArrowUpLeft className="size-4" />
+          ) : (
+            <ArrowUpRight className="size-4" />
+          )}
+        </Link>
       </div>
     </div>
   );
