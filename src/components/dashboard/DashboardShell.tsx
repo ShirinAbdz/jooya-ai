@@ -20,6 +20,7 @@ import {
 import { useState } from "react";
 import { useRouter } from "@/i18n/navigation";
 import { createClient } from "@/lib/supabase/client";
+import { useRequestLock } from "@/lib/hooks/use-request-lock";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Brand } from "@/components/shared/Brand";
@@ -200,8 +201,21 @@ export function DashboardShell({ children }: DashboardShellProps) {
   const isRTL = locale === "fa";
   const router = useRouter();
   const [isLoggingOut, setIsLoggingOut] = useState(false);
+  const requestLock = useRequestLock();
 
   async function handleLogout() {
+    if (
+      !requestLock.acquire(() =>
+        toast.info(
+          isRTL
+            ? "لطفاً صبر کن تا درخواست فعلی تمام شود."
+            : "Please wait for the current request to finish.",
+        ),
+      )
+    ) {
+      return;
+    }
+
     setIsLoggingOut(true);
 
     try {
@@ -213,6 +227,7 @@ export function DashboardShell({ children }: DashboardShellProps) {
         throw error;
       }
 
+      toast.success(isRTL ? "با موفقیت خارج شدی." : "You have logged out.");
       router.replace("/login");
       router.refresh();
     } catch {
@@ -221,11 +236,13 @@ export function DashboardShell({ children }: DashboardShellProps) {
       );
     } finally {
       setIsLoggingOut(false);
+      requestLock.release();
     }
   }
 
   const isEmployer = pathname.startsWith("/dashboard/employer");
   const currentRole = isEmployer ? "employer" : "seeker";
+  const AvatarIcon = isEmployer ? Building2 : UserRound;
 
   const currentNavigation = navigation[isRTL ? "fa" : "en"][currentRole];
 
@@ -239,7 +256,7 @@ export function DashboardShell({ children }: DashboardShellProps) {
         </p>
       </div>
 
-      <nav className="flex-1 space-y-1 p-4">
+      <nav className="space-y-1 overflow-y-auto p-4">
         {currentNavigation.items.map((item) => {
           const Icon = item.icon;
           const isActive = pathname === item.href;
@@ -263,8 +280,8 @@ export function DashboardShell({ children }: DashboardShellProps) {
 
       <div className="border-t p-4">
         <Button
-          variant="ghost"
-          className="w-full justify-start gap-3"
+          variant="outline"
+          className="w-full justify-start gap-3 border-destructive/40 text-destructive hover:border-destructive hover:bg-destructive/10 hover:text-destructive"
           onClick={handleLogout}
           disabled={isLoggingOut}
         >
@@ -328,8 +345,20 @@ export function DashboardShell({ children }: DashboardShellProps) {
               {isRTL ? "خوش آمدید" : "Welcome"}
             </span>
 
-            <div className="flex size-9 items-center justify-center rounded-full bg-primary/10 text-sm font-semibold text-primary">
-              {isRTL ? "ک" : "U"}
+            <div
+              role="img"
+              aria-label={
+                isEmployer
+                  ? isRTL
+                    ? "کارفرما"
+                    : "Employer"
+                  : isRTL
+                    ? "کارجو"
+                    : "Job seeker"
+              }
+              className="flex size-9 items-center justify-center rounded-full bg-primary/10 text-primary"
+            >
+              <AvatarIcon aria-hidden="true" size={18} />
             </div>
           </div>
         </header>

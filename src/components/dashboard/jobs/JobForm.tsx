@@ -8,6 +8,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { toast } from "sonner";
 
 import { createClient, getSessionUser } from "@/lib/supabase/client";
+import { useRequestLock } from "@/lib/hooks/use-request-lock";
 import { jobSchema, type JobFormInput } from "@/lib/validations/job";
 import { RIALS_PER_MILLION_TOMAN } from "@/lib/format-salary";
 
@@ -81,6 +82,7 @@ export default function JobForm({ locale, initialData }: Props) {
   const [savingStatus, setSavingStatus] = useState<
     "draft" | "published" | null
   >(null);
+  const requestLock = useRequestLock();
 
   const {
     register,
@@ -117,6 +119,18 @@ export default function JobForm({ locale, initialData }: Props) {
     values: JobFormInput,
     status: "draft" | "published",
   ) => {
+    if (
+      !requestLock.acquire(() =>
+        toast.info(
+          isRTL
+            ? "لطفاً صبر کنید تا درخواست فعلی تمام شود."
+            : "Please wait for the current request to finish.",
+        ),
+      )
+    ) {
+      return;
+    }
+
     setSavingStatus(status);
 
     try {
@@ -216,6 +230,7 @@ export default function JobForm({ locale, initialData }: Props) {
       );
     } finally {
       setSavingStatus(null);
+      requestLock.release();
     }
   };
 

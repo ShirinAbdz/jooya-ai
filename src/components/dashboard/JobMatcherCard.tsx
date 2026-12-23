@@ -9,6 +9,7 @@ import { Link } from "@/i18n/navigation";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import { useRequestLock } from "@/lib/hooks/use-request-lock";
 
 type ResumeOption = { id: string; file_name: string };
 
@@ -41,12 +42,19 @@ export function JobMatcherCard({ resumes }: { resumes: ResumeOption[] }) {
   const [loading, setLoading] = useState(false);
   const [matches, setMatches] = useState<Match[] | null>(null);
   const [errorCode, setErrorCode] = useState<string | null>(null);
+  const requestLock = useRequestLock();
 
   const numberFormatter = new Intl.NumberFormat(
     locale === "fa" ? "fa-IR" : "en-US",
   );
 
   async function handleRun() {
+    if (
+      !requestLock.acquire(() => toast.info(t("errors.REQUEST_IN_PROGRESS")))
+    ) {
+      return;
+    }
+
     setLoading(true);
     setErrorCode(null);
     setMatches(null);
@@ -77,6 +85,7 @@ export function JobMatcherCard({ resumes }: { resumes: ResumeOption[] }) {
       toast.error(t("errors.generic"));
     } finally {
       setLoading(false);
+      requestLock.release();
     }
   }
 

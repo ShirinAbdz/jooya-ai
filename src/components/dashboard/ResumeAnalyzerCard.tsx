@@ -8,6 +8,7 @@ import { toast } from "sonner";
 import { Link } from "@/i18n/navigation";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
+import { useRequestLock } from "@/lib/hooks/use-request-lock";
 
 type ResumeOption = { id: string; file_name: string };
 
@@ -48,6 +49,7 @@ export function ResumeAnalyzerCard({ resumes }: { resumes: ResumeOption[] }) {
   const [resumeId, setResumeId] = useState(resumes[0]?.id ?? "");
   const [loading, setLoading] = useState(false);
   const [analysis, setAnalysis] = useState<Analysis | null>(null);
+  const requestLock = useRequestLock();
 
   const numberFormatter = new Intl.NumberFormat(
     locale === "fa" ? "fa-IR" : "en-US",
@@ -55,6 +57,11 @@ export function ResumeAnalyzerCard({ resumes }: { resumes: ResumeOption[] }) {
 
   async function handleRun() {
     if (!resumeId) return;
+    if (
+      !requestLock.acquire(() => toast.info(t("errors.REQUEST_IN_PROGRESS")))
+    ) {
+      return;
+    }
 
     setLoading(true);
     setAnalysis(null);
@@ -82,6 +89,7 @@ export function ResumeAnalyzerCard({ resumes }: { resumes: ResumeOption[] }) {
       toast.error(t("errors.generic"));
     } finally {
       setLoading(false);
+      requestLock.release();
     }
   }
 

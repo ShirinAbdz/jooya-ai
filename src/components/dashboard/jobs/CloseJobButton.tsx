@@ -2,19 +2,37 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
+import { useRequestLock } from "@/lib/hooks/use-request-lock";
 import { createClient, getSessionUser } from "@/lib/supabase/client";
 
 export function CloseJobButton({ jobId }: { jobId: string }) {
   const t = useTranslations("EmployerJobs");
+  const isRTL = useLocale() === "fa";
   const router = useRouter();
   const [isLoading, setIsLoading] = useState(false);
+  const requestLock = useRequestLock();
 
   async function closeJob() {
-    if (isLoading || !window.confirm(t("closeConfirm"))) return;
+    if (
+      !requestLock.acquire(() =>
+        toast.info(
+          isRTL
+            ? "لطفاً صبر کن تا درخواست فعلی تمام شود."
+            : "Please wait for the current request to finish.",
+        ),
+      )
+    ) {
+      return;
+    }
+
+    if (!window.confirm(t("closeConfirm"))) {
+      requestLock.release();
+      return;
+    }
 
     setIsLoading(true);
 
@@ -47,6 +65,7 @@ export function CloseJobButton({ jobId }: { jobId: string }) {
       toast.error(t("closeError"));
     } finally {
       setIsLoading(false);
+      requestLock.release();
     }
   }
 

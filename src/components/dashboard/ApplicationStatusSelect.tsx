@@ -4,7 +4,9 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { LoaderCircle } from "lucide-react";
+import { toast } from "sonner";
 import { createClient } from "@/lib/supabase/client";
+import { useRequestLock } from "@/lib/hooks/use-request-lock";
 
 type ApplicationStatus =
   | "pending"
@@ -30,6 +32,7 @@ export default function ApplicationStatusSelect({
   const [status, setStatus] = useState(initialStatus);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+  const requestLock = useRequestLock();
 
   const options: { value: ApplicationStatus; fa: string; en: string }[] = [
     { value: "pending", fa: "در انتظار بررسی", en: "Pending" },
@@ -41,6 +44,17 @@ export default function ApplicationStatusSelect({
 
   async function handleStatusChange(nextStatus: ApplicationStatus) {
     if (nextStatus === status) return;
+    if (
+      !requestLock.acquire(() =>
+        toast.info(
+          isFa
+            ? "لطفاً صبر کن تا درخواست فعلی تمام شود."
+            : "Please wait for the current request to finish.",
+        ),
+      )
+    ) {
+      return;
+    }
 
     setLoading(true);
     setError("");
@@ -64,6 +78,9 @@ export default function ApplicationStatusSelect({
       }
 
       setStatus(nextStatus);
+      toast.success(
+        isFa ? "وضعیت درخواست به‌روز شد." : "Application status updated.",
+      );
       router.refresh();
     } catch {
       setError(
@@ -73,6 +90,7 @@ export default function ApplicationStatusSelect({
       );
     } finally {
       setLoading(false);
+      requestLock.release();
     }
   }
 

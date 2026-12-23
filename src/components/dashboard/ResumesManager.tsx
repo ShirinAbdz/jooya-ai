@@ -7,6 +7,7 @@ import { ChevronDown, FileText, Loader2, Trash2, Upload } from "lucide-react";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
+import { useRequestLock } from "@/lib/hooks/use-request-lock";
 import type { ParsedResume } from "@/lib/ai/schemas";
 
 export type ResumeItem = {
@@ -42,6 +43,7 @@ export function ResumesManager({ resumes }: { resumes: ResumeItem[] }) {
   const [uploading, setUploading] = useState(false);
   const [deletingId, setDeletingId] = useState<string | null>(null);
   const [openId, setOpenId] = useState<string | null>(null);
+  const requestLock = useRequestLock();
 
   function errorText(code: unknown) {
     return KNOWN_ERRORS.includes(code as (typeof KNOWN_ERRORS)[number])
@@ -62,6 +64,12 @@ export function ResumesManager({ resumes }: { resumes: ResumeItem[] }) {
     }
     if (file.size > MAX_BYTES) {
       toast.error(t("errors.FILE_TOO_LARGE"));
+      return;
+    }
+
+    if (
+      !requestLock.acquire(() => toast.info(t("errors.REQUEST_IN_PROGRESS")))
+    ) {
       return;
     }
 
@@ -86,11 +94,21 @@ export function ResumesManager({ resumes }: { resumes: ResumeItem[] }) {
       toast.error(t("errors.generic"));
     } finally {
       setUploading(false);
+      requestLock.release();
     }
   }
 
   async function handleDelete(id: string) {
-    if (!window.confirm(t("confirmDelete"))) return;
+    if (
+      !requestLock.acquire(() => toast.info(t("errors.REQUEST_IN_PROGRESS")))
+    ) {
+      return;
+    }
+
+    if (!window.confirm(t("confirmDelete"))) {
+      requestLock.release();
+      return;
+    }
 
     setDeletingId(id);
 
@@ -108,6 +126,7 @@ export function ResumesManager({ resumes }: { resumes: ResumeItem[] }) {
       toast.error(t("errors.generic"));
     } finally {
       setDeletingId(null);
+      requestLock.release();
     }
   }
 
@@ -128,12 +147,13 @@ export function ResumesManager({ resumes }: { resumes: ResumeItem[] }) {
           type="file"
           accept="application/pdf"
           className="hidden"
+          disabled={uploading || deletingId !== null}
           onChange={handleFile}
         />
 
         <Button
           type="button"
-          disabled={uploading}
+          disabled={uploading || deletingId !== null}
           onClick={() => inputRef.current?.click()}
         >
           {uploading ? (
@@ -207,7 +227,7 @@ export function ResumesManager({ resumes }: { resumes: ResumeItem[] }) {
                       type="button"
                       variant="outline"
                       size="sm"
-                      disabled={deletingId === resume.id}
+                      disabled={deletingId !== null || uploading}
                       onClick={() => handleDelete(resume.id)}
                     >
                       <Trash2 className="me-1 size-4" />

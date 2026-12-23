@@ -12,6 +12,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
+import { useRequestLock } from "@/lib/hooks/use-request-lock";
 
 type Props = {
   locale: string;
@@ -34,6 +35,7 @@ export function EmployerProfileForm({ locale }: Props) {
     useState<EmployerProfileInput>(initialValues);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const requestLock = useRequestLock();
 
   useEffect(() => {
     async function loadProfile() {
@@ -98,6 +100,18 @@ export function EmployerProfileForm({ locale }: Props) {
   ) {
     event.preventDefault();
 
+    if (
+      !requestLock.acquire(() =>
+        toast.info(
+          isRTL
+            ? "لطفاً صبر کن تا درخواست فعلی تمام شود."
+            : "Please wait for the current request to finish.",
+        ),
+      )
+    ) {
+      return;
+    }
+
     const validation = employerProfileSchema.safeParse(values);
 
     if (!validation.success) {
@@ -106,6 +120,7 @@ export function EmployerProfileForm({ locale }: Props) {
           ? "لطفاً اطلاعات واردشده را بررسی کن."
           : "Please check the entered information.",
       );
+      requestLock.release();
       return;
     }
 
@@ -157,6 +172,7 @@ export function EmployerProfileForm({ locale }: Props) {
       );
     } finally {
       setSaving(false);
+      requestLock.release();
     }
   }
 

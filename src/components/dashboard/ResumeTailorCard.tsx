@@ -9,6 +9,7 @@ import { Link } from "@/i18n/navigation";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import { useRequestLock } from "@/lib/hooks/use-request-lock";
 import type { Change } from "@/lib/ai/schemas";
 import { applyChanges } from "@/lib/ai/text";
 
@@ -62,6 +63,7 @@ export function ResumeTailorCard({ resumes }: { resumes: ResumeOption[] }) {
   // Step 3 (result)
   const [result, setResult] = useState<FinishResult | null>(null);
   const [accepted, setAccepted] = useState<Record<string, boolean>>({});
+  const requestLock = useRequestLock();
 
   const numberFormatter = new Intl.NumberFormat(
     locale === "fa" ? "fa-IR" : "en-US",
@@ -91,6 +93,12 @@ export function ResumeTailorCard({ resumes }: { resumes: ResumeOption[] }) {
   }
 
   async function handleStart() {
+    if (
+      !requestLock.acquire(() => toast.info(t("errors.REQUEST_IN_PROGRESS")))
+    ) {
+      return;
+    }
+
     setLoading(true);
 
     try {
@@ -110,11 +118,17 @@ export function ResumeTailorCard({ resumes }: { resumes: ResumeOption[] }) {
       toast.error(t("errors.generic"));
     } finally {
       setLoading(false);
+      requestLock.release();
     }
   }
 
   async function handleFinish() {
     if (!start) return;
+    if (
+      !requestLock.acquire(() => toast.info(t("errors.REQUEST_IN_PROGRESS")))
+    ) {
+      return;
+    }
 
     setLoading(true);
 
@@ -146,6 +160,7 @@ export function ResumeTailorCard({ resumes }: { resumes: ResumeOption[] }) {
       toast.error(t("errors.generic"));
     } finally {
       setLoading(false);
+      requestLock.release();
     }
   }
 

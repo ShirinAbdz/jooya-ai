@@ -4,6 +4,8 @@
 import { useState } from "react";
 import Link from "next/link";
 import { LoaderCircle } from "lucide-react";
+import { toast } from "sonner";
+import { useRequestLock } from "@/lib/hooks/use-request-lock";
 import { createClient, getSessionUser } from "@/lib/supabase/client";
 
 type Props = {
@@ -28,6 +30,7 @@ export default function SaveJobButton({
   const [isSaved, setIsSaved] = useState(initialIsSaved);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState("");
+  const requestLock = useRequestLock();
 
   if (!isAuthenticated) {
     return (
@@ -53,7 +56,17 @@ export default function SaveJobButton({
   }
 
   async function handleToggleSave() {
-    if (isLoading) return;
+    if (
+      !requestLock.acquire(() =>
+        toast.info(
+          isFa
+            ? "لطفاً صبر کن تا درخواست فعلی تمام شود."
+            : "Please wait for the current request to finish.",
+        ),
+      )
+    ) {
+      return;
+    }
 
     setIsLoading(true);
     setError("");
@@ -82,6 +95,9 @@ export default function SaveJobButton({
         }
 
         setIsSaved(false);
+        toast.success(
+          isFa ? "آگهی از ذخیره‌شده‌ها حذف شد." : "Job removed from saved jobs.",
+        );
       } else {
         const { error: insertError } = await supabase
           .from("saved_jobs")
@@ -95,6 +111,7 @@ export default function SaveJobButton({
         }
 
         setIsSaved(true);
+        toast.success(isFa ? "آگهی ذخیره شد." : "Job saved.");
       }
     } catch (err) {
       const dbError = err as {
@@ -125,6 +142,7 @@ export default function SaveJobButton({
       );
     } finally {
       setIsLoading(false);
+      requestLock.release();
     }
   }
 

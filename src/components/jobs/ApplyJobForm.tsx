@@ -3,6 +3,8 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { LoaderCircle } from "lucide-react";
+import { toast } from "sonner";
+import { useRequestLock } from "@/lib/hooks/use-request-lock";
 
 type Props = {
   jobId: string;
@@ -21,6 +23,9 @@ export default function ApplyJobForm({ jobId, locale }: Props) {
   const [resumeId, setResumeId] = useState("");
   const [status, setStatus] = useState<FormStatus>("idle");
   const [message, setMessage] = useState("");
+  const [resumeLoading, setResumeLoading] = useState(true);
+  const [resumeLoadError, setResumeLoadError] = useState(false);
+  const requestLock = useRequestLock();
 
   // Load the seeker's own analyzed resumes (the API only returns the caller's).
   useEffect(() => {
@@ -29,14 +34,16 @@ export default function ApplyJobForm({ jobId, locale }: Props) {
     (async () => {
       try {
         const response = await fetch("/api/resumes");
-        if (!response.ok) return;
+        if (!response.ok) throw new Error("Resume list request failed");
 
         const result = await response.json();
         const list = (result.data ?? []) as ResumeOption[];
 
         if (!cancelled) setResumes(list.filter((item) => item.status === "parsed"));
       } catch {
-        // The resume is optional, so a failed list is not an error for the user.
+        if (!cancelled) setResumeLoadError(true);
+      } finally {
+        if (!cancelled) setResumeLoading(false);
       }
     })();
 
@@ -70,7 +77,17 @@ export default function ApplyJobForm({ jobId, locale }: Props) {
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
 
-    if (status === "submitting") return;
+    if (
+      !requestLock.acquire(() =>
+        toast.info(
+          isFa
+            ? "لطفاً صبر کن تا درخواست فعلی تمام شود."
+            : "Please wait for the current request to finish.",
+        ),
+      )
+    ) {
+      return;
+    }
 
     setStatus("submitting");
     setMessage("");
@@ -121,6 +138,8 @@ export default function ApplyJobForm({ jobId, locale }: Props) {
           ? "هنگام ثبت درخواست مشکلی پیش آمد. دوباره تلاش کن."
           : "Something went wrong. Please try again.",
       );
+    } finally {
+      requestLock.release();
     }
   }
 
@@ -148,7 +167,7 @@ export default function ApplyJobForm({ jobId, locale }: Props) {
               id="resume"
               value={resumeId}
               onChange={(event) => setResumeId(event.target.value)}
-              disabled={status === "submitting"}
+              disabled={status === "submitting" || resumeLoading}
               className="h-11 w-full rounded-xl border bg-background px-3 text-sm outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/20"
             >
               <option value="">
@@ -160,6 +179,19 @@ export default function ApplyJobForm({ jobId, locale }: Props) {
                 </option>
               ))}
             </select>
+
+            {resumeLoading && (
+              <p role="status" className="mt-1 text-xs text-muted-foreground">
+                {isFa ? "در حال دریافت رزومه‌ها..." : "Loading resumes..."}
+              </p>
+            )}
+            {resumeLoadError && (
+              <p role="alert" className="mt-1 text-xs text-destructive">
+                {isFa
+                  ? "دریافت فهرست رزومه‌ها انجام نشد؛ می‌توانی بدون رزومه ادامه بدهی."
+                  : "Could not load resumes. You can continue without one."}
+              </p>
+            )}
 
             <p className="mt-1 text-xs text-muted-foreground">
               {resumes.length === 0
