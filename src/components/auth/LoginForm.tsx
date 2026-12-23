@@ -1,11 +1,13 @@
 "use client";
 
-import { useState } from "react";
+import { useId, useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useTranslations } from "next-intl";
 import { useRouter } from "@/i18n/navigation";
+import { toast } from "sonner";
 import { createClient } from "@/lib/supabase/client";
+import { useRequestLock } from "@/lib/hooks/use-request-lock";
 import { loginSchema, type LoginInput } from "@/lib/validations/auth";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -16,6 +18,8 @@ export function LoginForm() {
   const router = useRouter();
   const [message, setMessage] = useState("");
   const [isLoading, setIsLoading] = useState(false);
+  const requestLock = useRequestLock();
+  const formId = useId();
 
   const {
     register,
@@ -30,6 +34,14 @@ export function LoginForm() {
   });
 
   async function onSubmit(values: LoginInput) {
+    if (
+      !requestLock.acquire(() => {
+        setMessage(t("requestInProgress"));
+      })
+    ) {
+      return;
+    }
+
     setIsLoading(true);
     setMessage("");
 
@@ -41,7 +53,14 @@ export function LoginForm() {
         password: values.password,
       });
 
-      if (error) throw error;
+      if (error) {
+        setMessage(
+          error.code === "email_not_confirmed"
+            ? t("emailNotConfirmed")
+            : t("loginFailed"),
+        );
+        return;
+      }
 
       const { data: profile, error: profileError } = await supabase
         .from("profiles")
@@ -49,8 +68,12 @@ export function LoginForm() {
         .eq("id", data.user.id)
         .single();
 
-      if (profileError) throw profileError;
+      if (profileError || !profile) {
+        setMessage(t("loginProfileFailed"));
+        return;
+      }
 
+      toast.success(t("loginSuccess"));
       router.replace(
         profile.role === "employer"
           ? "/dashboard/employer"
@@ -58,33 +81,54 @@ export function LoginForm() {
       );
       router.refresh();
     } catch {
-      // Show our own translated message instead of the raw (English) server error.
-      setMessage(t("loginFailed"));
+      setMessage(t("loginUnavailable"));
     } finally {
       setIsLoading(false);
+      requestLock.release();
     }
   }
 
   return (
-    <form onSubmit={handleSubmit(onSubmit)} className="space-y-5">
+    <form onSubmit={handleSubmit(onSubmit)} className="space-y-5" noValidate>
       <div className="space-y-2">
-        <Label htmlFor="email">{t("email")}</Label>
-        <Input id="email" type="email" {...register("email")} />
+        <Label htmlFor={`${formId}-email`}>{t("email")}</Label>
+        <Input
+          id={`${formId}-email`}
+          type="email"
+          inputMode="email"
+          autoComplete="email"
+          dir="ltr"
+          aria-invalid={Boolean(errors.email)}
+          aria-describedby={errors.email ? `${formId}-email-error` : undefined}
+          {...register("email")}
+        />
         {errors.email && (
-          <p className="text-sm text-destructive">{t("invalidEmail")}</p>
+          <p id={`${formId}-email-error`} className="text-sm text-destructive">
+            {t("invalidEmail")}
+          </p>
         )}
       </div>
 
       <div className="space-y-2">
-        <Label htmlFor="password">{t("password")}</Label>
-        <Input id="password" type="password" {...register("password")} />
+        <Label htmlFor={`${formId}-password`}>{t("password")}</Label>
+        <Input
+          id={`${formId}-password`}
+          type="password"
+          autoComplete="current-password"
+          dir="ltr"
+          aria-invalid={Boolean(errors.password)}
+          aria-describedby={errors.password ? `${formId}-password-error` : undefined}
+          {...register("password")}
+        />
         {errors.password && (
-          <p className="text-sm text-destructive">{t("enterPassword")}</p>
+          <p id={`${formId}-password-error`} className="text-sm text-destructive">
+            {t("enterPassword")}
+          </p>
         )}
       </div>
 
       {message && (
-        <p role="alert" className="text-sm text-destructive">
+        <p role="alert" aria-live="polite" className="text-sm text-destructive">
           {message}
         </p>
       )}

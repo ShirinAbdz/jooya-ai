@@ -1,11 +1,13 @@
 "use client";
 
-import { useState } from "react";
+import { useId, useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useLocale, useTranslations } from "next-intl";
 import { useRouter } from "@/i18n/navigation";
+import { toast } from "sonner";
 import { createClient } from "@/lib/supabase/client";
+import { useRequestLock } from "@/lib/hooks/use-request-lock";
 import { signupSchema, type SignupInput } from "@/lib/validations/auth";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -15,8 +17,13 @@ export function SignupForm() {
   const t = useTranslations("Auth");
   const router = useRouter();
   const locale = useLocale();
-  const [message, setMessage] = useState("");
+  const [message, setMessage] = useState<{
+    text: string;
+    type: "error" | "success";
+  } | null>(null);
   const [isLoading, setIsLoading] = useState(false);
+  const requestLock = useRequestLock();
+  const formId = useId();
 
   const {
     register,
@@ -28,13 +35,22 @@ export function SignupForm() {
       fullName: "",
       email: "",
       password: "",
+      confirmPassword: "",
       role: "seeker",
     },
   });
 
   async function onSubmit(values: SignupInput) {
+    if (
+      !requestLock.acquire(() => {
+        setMessage({ text: t("requestInProgress"), type: "error" });
+      })
+    ) {
+      return;
+    }
+
     setIsLoading(true);
-    setMessage("");
+    setMessage(null);
 
     try {
       const supabase = createClient();
@@ -51,9 +67,19 @@ export function SignupForm() {
         },
       });
 
-      if (error) throw error;
+      if (error) {
+        setMessage({
+          text:
+            error.code === "weak_password"
+              ? t("passwordRules")
+              : t("signupFailed"),
+          type: "error",
+        });
+        return;
+      }
 
       if (data.session) {
+        toast.success(t("signupSuccess"));
         router.replace(
           values.role === "employer"
             ? "/dashboard/employer"
@@ -63,37 +89,98 @@ export function SignupForm() {
         return;
       }
 
-      setMessage(t("signupCheckEmail"));
+      setMessage({ text: t("signupCheckEmail"), type: "success" });
     } catch {
-      setMessage(t("signupFailed"));
+      setMessage({ text: t("signupFailed"), type: "error" });
     } finally {
       setIsLoading(false);
+      requestLock.release();
     }
   }
 
   return (
-    <form onSubmit={handleSubmit(onSubmit)} className="space-y-5">
+    <form onSubmit={handleSubmit(onSubmit)} className="space-y-5" noValidate>
       <div className="space-y-2">
-        <Label htmlFor="fullName">{t("fullName")}</Label>
-        <Input id="fullName" {...register("fullName")} />
+        <Label htmlFor={`${formId}-fullName`}>{t("fullName")}</Label>
+        <Input
+          id={`${formId}-fullName`}
+          autoComplete="name"
+          aria-invalid={Boolean(errors.fullName)}
+          {...register("fullName")}
+        />
         {errors.fullName && (
-          <p className="text-sm text-destructive">{t("nameMin")}</p>
+          <p className="text-sm text-destructive">
+            {errors.fullName.type === "too_big" ? t("nameMax") : t("nameMin")}
+          </p>
         )}
       </div>
 
       <div className="space-y-2">
-        <Label htmlFor="email">{t("email")}</Label>
-        <Input id="email" type="email" {...register("email")} />
+        <Label htmlFor={`${formId}-email`}>{t("email")}</Label>
+        <Input
+          id={`${formId}-email`}
+          type="email"
+          inputMode="email"
+          autoComplete="email"
+          dir="ltr"
+          aria-invalid={Boolean(errors.email)}
+          aria-describedby={errors.email ? `${formId}-email-error` : undefined}
+          {...register("email")}
+        />
         {errors.email && (
-          <p className="text-sm text-destructive">{t("invalidEmail")}</p>
+          <p id={`${formId}-email-error`} className="text-sm text-destructive">
+            {t("invalidEmail")}
+          </p>
         )}
       </div>
 
       <div className="space-y-2">
-        <Label htmlFor="password">{t("password")}</Label>
-        <Input id="password" type="password" {...register("password")} />
+        <Label htmlFor={`${formId}-password`}>{t("password")}</Label>
+        <Input
+          id={`${formId}-password`}
+          type="password"
+          autoComplete="new-password"
+          dir="ltr"
+          aria-invalid={Boolean(errors.password)}
+          aria-describedby={`${formId}-password-rules`}
+          {...register("password")}
+        />
+        <p id={`${formId}-password-rules`} className="text-xs text-muted-foreground">
+          {t("passwordRules")}
+        </p>
         {errors.password && (
-          <p className="text-sm text-destructive">{t("passwordMin")}</p>
+          <p className="text-sm text-destructive">
+            {errors.password.type === "too_small"
+              ? t("passwordMin")
+              : errors.password.type === "too_big"
+                ? t("passwordMax")
+                : t("passwordRules")}
+          </p>
+        )}
+      </div>
+
+      <div className="space-y-2">
+        <Label htmlFor={`${formId}-confirmPassword`}>{t("confirmPassword")}</Label>
+        <Input
+          id={`${formId}-confirmPassword`}
+          type="password"
+          autoComplete="new-password"
+          dir="ltr"
+          aria-invalid={Boolean(errors.confirmPassword)}
+          aria-describedby={
+            errors.confirmPassword ? `${formId}-confirmPassword-error` : undefined
+          }
+          {...register("confirmPassword")}
+        />
+        {errors.confirmPassword && (
+          <p
+            id={`${formId}-confirmPassword-error`}
+            className="text-sm text-destructive"
+          >
+            {errors.confirmPassword.type === "too_small"
+              ? t("confirmPasswordRequired")
+              : t("passwordMismatch")}
+          </p>
         )}
       </div>
 
@@ -110,8 +197,14 @@ export function SignupForm() {
       </div>
 
       {message && (
-        <p role="status" className="text-sm text-muted-foreground">
-          {message}
+        <p
+          role={message.type === "error" ? "alert" : "status"}
+          aria-live="polite"
+          className={`text-sm ${
+            message.type === "error" ? "text-destructive" : "text-green-700 dark:text-green-400"
+          }`}
+        >
+          {message.text}
         </p>
       )}
 
