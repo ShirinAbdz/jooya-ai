@@ -21,9 +21,16 @@ export async function screenResumes(a: { jobText: string; resumes: ScreenInput[]
     maxOutputTokens: 800,
   });
   tokens += rubricRes.totalUsage?.totalTokens ?? 0;
-  const raw = rubricRes.output.criteria.slice(0, 6);
-  const sum = raw.reduce((s, c) => s + Math.max(c.weight, 0), 0) || 1;
-  const rubric = raw.map((c) => ({ ...c, weight: (Math.max(c.weight, 0) / sum) * 100 })); // weights sum to 100
+  const raw = rubricRes.output.criteria
+    .filter((criterion) => Number.isFinite(criterion.weight))
+    .slice(0, 6);
+  if (raw.length === 0) throw new Error("SCREENER_EMPTY_RUBRIC");
+  const weights = raw.map((criterion) => Math.max(criterion.weight, 0));
+  const sum = weights.reduce((total, weight) => total + weight, 0);
+  const rubric = raw.map((criterion, index) => ({
+    ...criterion,
+    weight: sum > 0 ? (weights[index] / sum) * 100 : 100 / raw.length,
+  }));
 
   const scored = await mapLimit(a.resumes, 3, async (r) => {
     const res = await generateText({
@@ -39,19 +46,49 @@ export async function screenResumes(a: { jobText: string; resumes: ScreenInput[]
     });
     tokens += res.totalUsage?.totalTokens ?? 0;
 
-    const criteria = rubric.map((c) => {
-      const got = res.output.criteria.find((x) => x.id === c.id);
-      const score = Math.min(10, Math.max(0, got?.score ?? 0));
+    const criteria = rubric.map((criterion) => {
+      const got = res.output.criteria.find((item) => item.id === criterion.id);
+      const score = Number.isFinite(got?.score)
+        ? Math.min(10, Math.max(0, got?.score ?? 0))
+        : 0;
       const evidence = got?.evidence ?? "";
       return {
-        id: c.id, name: c.name, weight: Math.round(c.weight), score, evidence,
-        evidenceFound: evidence === "" ? false : norm(r.text).includes(norm(evidence)), // anti-hallucination check
+        id: criterion.id,
+        name: criterion.name,
+        weight: Math.round(criterion.weight),
+        score,
+        evidence,
+        evidenceFound: evidence === "" ? false : norm(r.text).includes(norm(evidence)),
       };
     });
-    const total = Math.round(rubric.reduce((s, c) => s + (c.weight * (criteria.find((x) => x.id === c.id)?.score ?? 0)) / 10, 0));
-    return { id: r.id, name: r.name, total, criteria, summary: res.output.summary, concerns: res.output.concerns };
+    const total = Math.round(
+      rubric.reduce(
+        (score, criterion) =>
+          score +
+          (criterion.weight *
+            (criteria.find((item) => item.id === criterion.id)?.score ?? 0)) /
+            10,
+        0,
+      ),
+    );
+    return {
+      id: r.id,
+      name: r.name,
+      total,
+      criteria,
+      summary: res.output.summary,
+      concerns: res.output.concerns,
+    };
   });
 
   const ranked = scored.sort((x, y) => y.total - x.total);
-  return { rubric, ranked, tokens, note: "Scores assist the reviewer; a human makes the decision." };
+  return {
+    rubric,
+    ranked,
+    tokens,
+    note:
+      a.locale === "fa"
+        ? "این امتیازها فقط برای کمک به بررسی هستند و تصمیم نهایی را انسان می‌گیرد."
+        : "Scores assist the reviewer; a human makes the decision.",
+  };
 }

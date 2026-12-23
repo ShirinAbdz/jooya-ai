@@ -81,6 +81,40 @@ export const ResumeScore = z.object({
   concerns: z.array(z.string()),
 });
 
+export const JobDraft = z.object({
+  title: z.string(),
+  description: z.string(),
+  requirements: z.array(z.string()),
+  responsibilities: z.array(z.string()),
+  skills: z.array(z.string()),
+});
+
+export const CandidateFinderResult = z.object({
+  matches: z.array(
+    z.object({
+      candidateId: z.string().regex(/^candidate-\d+$/),
+      reasons: z.array(z.string()),
+    }),
+  ),
+});
+
+export const CandidateEvaluation = z.object({
+  summary: z.string(),
+  strengths: z.array(
+    z.object({ point: z.string(), evidence: z.string() }),
+  ),
+  gaps: z.array(z.object({ point: z.string(), evidence: z.string() })),
+  interviewQuestions: z.array(z.string()),
+});
+
+export const ApplicationCoachResult = z.object({
+  coverLetter: z.string(),
+  interviewQuestions: z.array(
+    z.object({ question: z.string(), preparation: z.string() }),
+  ),
+  talkingPoints: z.array(z.string()),
+});
+
 export const ResumeAnalysis = z.object({
   summary: z.string(),
   strengths: z.array(z.object({ point: z.string(), evidence: z.string() })),
