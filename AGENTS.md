@@ -1,4 +1,3 @@
-
 # Jooya AI - Project Instructions
 
 ## 1. Project Overview
@@ -9,13 +8,18 @@ resume analysis, and AI-assisted recruitment features.
 
 ## 2. Technology Stack
 
-- Next.js
-- React
-- TypeScript
-- Tailwind CSS
-- next-intl
-- React Query (where already used)
-- Redux Toolkit (where already used)
+- Active application stack: Next.js App Router, React, TypeScript, Tailwind CSS,
+  next-intl, and Supabase.
+- AI runtime: Vercel AI SDK with the Groq provider configured in
+  `src/lib/ai/model.ts`.
+- Installed but not currently used for data fetching: `@tanstack/react-query`
+  is declared and `QueryClientProvider` wraps the app, but no query hooks are
+  currently used in `src/`.
+- Installed but no source imports found: Zustand.
+- `@ai-sdk/google` is installed, but no source imports were found; the
+  configured AI provider is Groq.
+- Redux Toolkit is neither installed nor used; do not treat it as a project
+  technology.
 
 Do not assume a library is installed.
 Inspect package.json before using any dependency.
@@ -85,5 +89,22 @@ Inspect package.json before using any dependency.
 This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
 
 This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
+
+## Project Documentation
+
+Before starting any development task, read:
+
+- `DESIGN_SYSTEM.md` for UI, styling, components,
+  typography, colors, and responsive rules.
+
+- `ARCHITECTURE.md` for project structure,
+  feature organization, API boundaries, and architecture.
+
+Treat these documents as project-level references.
+
+Do not duplicate their contents in other instruction files.
+
+If documentation conflicts with the actual implementation,
+inspect the code and report the inconsistency.
 
 <!-- END:nextjs-agent-rules -->
